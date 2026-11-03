@@ -1,9 +1,9 @@
 <template>
   <div class="page">
-    <text class="clock">{{hh}}:{{mm}}:{{ss}}</text>
+    <text class="clock" style="font-size: {{clockSize}}px">{{hh}}:{{mm}}</text>
     <text class="date">{{dateText}}</text>
     <div class="entry" onclick="openFaces">
-      <text class="entry-txt">自带表盘 {{faceCount}} 款 ›</text>
+      <text class="entry-txt">表盘列表 ›</text>
     </div>
   </div>
 </template>
@@ -24,10 +24,20 @@ export default {
     ss: "--",
     dateText: "",
     faceCount: 30,
+    clockSize: 48,
     timer: null
   },
 
   onInit() {
+    /* 字号按屏宽自适应：192 宽（手环9）按 0.28 系数出 ≈54px，宽屏封顶 64px */
+    try {
+      const dev = require("@system.device")
+      const info = dev.getInfo()
+      const w = info && info.screenWidth ? info.screenWidth : 192
+      this.clockSize = Math.max(28, Math.min(64, Math.round(w * 0.28)))
+    } catch (e) {
+      this.clockSize = 48
+    }
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
   },
