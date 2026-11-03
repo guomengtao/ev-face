@@ -8,6 +8,10 @@
   "scripts": {
     "start": "aiot start --watch",
     "build": "aiot build",
+    "bump": "node scripts/bump-version.js",
+    "sync-version": "node scripts/sync-version.js",
+    "check-version": "node scripts/sync-version.js --check",
+    "prerelease": "npm run bump",
     "release": "aiot release",
     "lint": "eslint --format codeframe --fix --ext .ux,.js src/"
   },
