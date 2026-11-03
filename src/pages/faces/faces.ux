@@ -1,40 +1,36 @@
 <template>
   <div class="page">
-    <div class="head">
+    <div class="head {{ headCls }}">
       <text class="title">表盘</text>
-      <text class="sub">3 款 · 点击进入</text>
+      <text class="sub">共 3 款表盘</text>
     </div>
 
-    <scroll class="body" scroll-y="true">
-      <div class="row" onclick="openPointer">
-        <div class="row-top">
+    <!-- 双列容器：窄屏 .col 是 column 且宽 100%，两列上下相接 = 与单列列表完全同序同观感；
+         宽屏（10Pro）body 转 row、.col 定宽 150，两列并排。不用 flex-wrap，
+         因为 scroll 上的 wrap 支持不可靠（见文件头注释 ⑥）。 -->
+    <scroll class="body {{ bodyCls }}" scroll-y="true">
+      <div class="col {{ colCls }}">
+        <div class="row" onclick="openPointer">
           <text class="name">EV 指针</text>
-          <text class="tag">指针</text>
+          <text class="meta">指针刻度环</text>
         </div>
-        <text class="meta">时针分针 + 刻度环，双屏适配</text>
-      </div>
 
-      <div class="row" onclick="openFunctional">
-        <div class="row-top">
+        <div class="row" onclick="openFunctional">
           <text class="name">功能表盘</text>
-          <text class="tag">信息</text>
+          <text class="meta">电量存储时间</text>
         </div>
-        <text class="meta">电量 / 存储 / 时间，信息密度最高</text>
       </div>
 
-      <div class="row" onclick="openFont">
-        <div class="row-top">
+      <div class="col {{ colCls }}">
+        <div class="row" onclick="openFont">
           <text class="name">字体表盘</text>
-          <text class="tag">极简</text>
+          <text class="meta">大字抬手即读</text>
         </div>
-        <text class="meta">大字排版，远看清、抬手即读</text>
-      </div>
 
-      <div class="row link" onclick="openInventory">
-        <div class="row-top">
-          <text class="name link-name">自带表盘清单</text>
+        <div class="row link" onclick="openInventory">
+          <text class="name link-name">表盘清单</text>
+          <text class="meta">内置 30 款</text>
         </div>
-        <text class="meta">30 款系统表盘 · 只读参考，不可运行</text>
       </div>
     </scroll>
 
@@ -48,6 +44,38 @@
 const router = require("@system.router")
 
 export default {
+  data: {
+    headCls: "",
+    bodyCls: "",
+    colCls: ""
+  },
+
+  /* ── 宽屏探针：手环10Pro 336×480 专用（与 watch-face-functional / evpointer 同款做法）──
+     ① 用「页内 require」而非顶部 import —— 同一模块两种引入方式会互相干扰，
+        import 出的绑定取不到、调用静默抛错（被 catch 吞）。
+     ② 从 onInit 调起 —— 本工程实测 onReady 在部分页面不触发。
+     192 屏 w<300 直接 return，3 个类全空 = 逐字节零回归。 */
+  fitScreen() {
+    const self = this
+    try {
+      const dev = require("@system.device")
+      dev.getInfo({
+        success: function (d) {
+          const w = d && d.screenWidth ? d.screenWidth : 0
+          if (w < 300) return
+          self.headCls = "faces-head-w"
+          self.bodyCls = "faces-body-w"
+          self.colCls = "faces-col-w"
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+
+  onInit() {
+    this.fitScreen()
+  },
+
   openPointer() {
     router.push({ uri: "/pages/watch-face-evpointer" })
   },
@@ -71,6 +99,31 @@ export default {
 </script>
 
 <style>
+/* 2026-11-03 ev-twins 化（总纲 §3.24）：
+   ① 字号：sub/tag/meta 原为 18/16/17，全部低于 ev-six 24px 下限（一票否决），一律抬到 24。
+   ② 文案按 §7.2「单行 ≤6 位」压缩，超长的改用 lines:2 折行而不是硬裁。
+   ③ 宽屏（10Pro 336×480）按 §3.24「换版式、不换比例」：单列改双列，字号一个不动
+      （等比放大必纵向溢出，pit-20261025-29）。
+   ④ 顶距按屏形：胶囊屏 26px（顶部圆弧让位），宽屏 18px。
+
+   ⑤ 2026-11-03 实测纠错 A —— 媒体查询在 Vela 上不可用：
+      `@media (shape: rect)` 在 192×490 胶囊屏上**同样命中**；换 `@media (min-width: 300px)`
+      后 192 屏上**依旧命中**。两种条件都无视真实尺寸 → 媒体查询条件被当恒真处理。
+      改走本项目已验证的运行时探针（@system.device.getInfo），按 screenWidth 挂 class。
+
+   ⑥ 2026-11-03 实测纠错 B —— 布局方向必须显式声明：
+      quickapp 的 div **默认 flex-direction: row**，scroll 容器同样如此。原页面 .head / .row
+      从未声明方向，所以标题与副标题、名称与说明文字全被并排渲染；
+      上一版只补了 .row 的方向，卡片本身仍被 .body 排成一行（两张卡并排、第二张出屏）。
+      本版 .page / .head / .body / .col / .row 全部显式声明 column。
+      也正因 .body 会排成 row，宽屏双列直接用两个 .col 容器，不依赖 flex-wrap。
+
+   ⑦ 2026-11-03 实测纠错 C —— 徽标（指针 / 信息 / 极简）删掉：
+      192 屏内容宽 144px 时，「EV 指针」+「指针」徽标合计 178px，一行必然放不下，
+      实测把名称硬裁成「EV 指」「功能表」「字体表」。而这三枚徽标与名称语义重复
+      （指针 / 信息 / 极简都是名称的同义复述），按 §7.3「装饰优先省掉」直接移除，
+      腾出的宽度还给名称与说明文字。body 左右内距同步 24→12（正文区 y>96 已在胶囊直边段，
+      不受圆弧内收影响），内容宽升到 168px。 */
 .page {
   width: 100%;
   height: 100%;
@@ -79,11 +132,14 @@ export default {
   background-color: #000000;
 }
 
+/* 页头仍在胶囊屏顶部圆弧区（y≈26 处左缘内收 30px），左右内距必须保持 24 不放宽 */
 .head {
   width: 100%;
+  display: flex;
+  flex-direction: column;
   padding-left: 24px;
   padding-right: 24px;
-  padding-top: 22px;
+  padding-top: 26px;
 }
 
 .title {
@@ -93,50 +149,48 @@ export default {
 
 .sub {
   color: #6a6a6a;
-  font-size: 18px;
+  font-size: 24px;
   margin-top: 4px;
 }
 
 .body {
   flex: 1;
   width: 100%;
-  padding-left: 24px;
-  padding-right: 20px;
+  display: flex;
+  flex-direction: column;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.col {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .row {
   width: 100%;
-  padding-top: 16px;
-  padding-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+  padding-bottom: 8px;
   border-bottom-width: 1px;
   border-bottom-color: #1e1e1e;
-}
-
-.row-top {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
 }
 
 .name {
   color: #ffffff;
   font-size: 24px;
+  lines: 1;
 }
 
-.tag {
-  color: #000000;
-  font-size: 16px;
-  background-color: #f0d000;
-  border-radius: 8px;
-  padding-left: 6px;
-  padding-right: 6px;
-  margin-left: 10px;
-}
-
+/* 说明文字放行两行：24px 字号在 168px 内一行只放得下 6~7 字，
+   「电量 · 存储 · 时间」这类必然超出，折行比硬裁可读。 */
 .meta {
   color: #6a6a6a;
-  font-size: 17px;
-  margin-top: 4px;
+  font-size: 24px;
+  margin-top: 2px;
+  lines: 2;
 }
 
 .link-name {
@@ -155,5 +209,21 @@ export default {
 .foot-txt {
   color: #d0d0d0;
   font-size: 24px;
+}
+
+/* ── 宽屏（10Pro 336×480）版式覆盖：由 JS 按 screenWidth 挂类，不依赖媒体查询 ──
+   内容宽 336 − 24 = 312，两列各 150 + 中缝 12。 */
+.faces-head-w {
+  padding-top: 18px;
+}
+
+.faces-body-w {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.faces-col-w {
+  width: 150px;
 }
 </style>
