@@ -14,6 +14,12 @@
     },
     {
       "name": "system.device"
+    },
+    {
+      "name": "system.battery"
+    },
+    {
+      "name": "system.storage"
     }
   ],
   "config": {
@@ -28,6 +34,18 @@
       },
       "pages/faces": {
         "component": "faces"
+      },
+      "pages/faces-inventory": {
+        "component": "faces-inventory"
+      },
+      "pages/watch-face-evpointer": {
+        "component": "watch-face-evpointer"
+      },
+      "pages/watch-face-functional": {
+        "component": "watch-face-functional"
+      },
+      "pages/watch-face-font": {
+        "component": "watch-face-font"
       }
     }
   }
