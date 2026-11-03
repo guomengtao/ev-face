@@ -1,514 +1,111 @@
 <template>
-  <!-- EV表盘 · 银色计时码表（复刻 Vela 内置表盘 120917345469 版式）
-       引擎铁律：禁动态 transform 绑定；transform-origin 无效；轴=元素顶部中点 -->
-  <div class="stage">
-    <div class="dial">
-      <div class="plate"></div>
-      <div class="plate-inner"></div>
-      <div class="rim"></div>
-
-      <div class="tick" style="left:206.5px;top:15.4px;transform:rotate(0deg)"></div>
-      <div class="tick" style="left:297.5px;top:39.8px;transform:rotate(30deg)"></div>
-      <div class="tick" style="left:364.1px;top:106.4px;transform:rotate(60deg)"></div>
-      <div class="tick" style="left:388.5px;top:197.4px;transform:rotate(90deg)"></div>
-      <div class="tick" style="left:364.1px;top:288.4px;transform:rotate(120deg)"></div>
-      <div class="tick" style="left:297.5px;top:355px;transform:rotate(150deg)"></div>
-      <div class="tick" style="left:206.5px;top:379.4px;transform:rotate(180deg)"></div>
-      <div class="tick" style="left:115.5px;top:355px;transform:rotate(210deg)"></div>
-      <div class="tick" style="left:48.9px;top:288.4px;transform:rotate(240deg)"></div>
-      <div class="tick" style="left:24.5px;top:197.4px;transform:rotate(270deg)"></div>
-      <div class="tick" style="left:48.9px;top:106.4px;transform:rotate(300deg)"></div>
-      <div class="tick" style="left:115.5px;top:39.8px;transform:rotate(330deg)"></div>
-
-      <div class="sub" style="left:78.4px;top:92.4px"></div>
-      <text class="sub-num" style="left:124.6px;top:100.8px">100</text>
-      <text class="sub-num" style="left:81.2px;top:144.2px">75</text>
-      <text class="sub-num" style="left:124.6px;top:187.6px">50</text>
-      <text class="sub-num" style="left:168px;top:144.2px">25</text>
-      <div class="sub-tick" style="left:139.5px;top:91px;height:7px;transform:rotate(0deg)"></div>
-      <div class="sub-tick" style="left:145.4px;top:94.9px;height:3.4px;transform:rotate(6deg)"></div>
-      <div class="sub-tick" style="left:151.1px;top:95.9px;height:3.4px;transform:rotate(12deg)"></div>
-      <div class="sub-tick" style="left:156.8px;top:97.4px;height:3.4px;transform:rotate(18deg)"></div>
-      <div class="sub-tick" style="left:162.3px;top:99.5px;height:3.4px;transform:rotate(24deg)"></div>
-      <div class="sub-tick" style="left:167.5px;top:98.5px;height:7px;transform:rotate(30deg)"></div>
-      <div class="sub-tick" style="left:172.4px;top:105.3px;height:3.4px;transform:rotate(36deg)"></div>
-      <div class="sub-tick" style="left:177px;top:109px;height:3.4px;transform:rotate(42deg)"></div>
-      <div class="sub-tick" style="left:181.1px;top:113.2px;height:3.4px;transform:rotate(48deg)"></div>
-      <div class="sub-tick" style="left:184.8px;top:117.7px;height:3.4px;transform:rotate(54deg)"></div>
-      <div class="sub-tick" style="left:188px;top:119px;height:7px;transform:rotate(60deg)"></div>
-      <div class="sub-tick" style="left:190.7px;top:127.9px;height:3.4px;transform:rotate(66deg)"></div>
-      <div class="sub-tick" style="left:192.8px;top:133.3px;height:3.4px;transform:rotate(72deg)"></div>
-      <div class="sub-tick" style="left:194.3px;top:139px;height:3.4px;transform:rotate(78deg)"></div>
-      <div class="sub-tick" style="left:195.2px;top:144.8px;height:3.4px;transform:rotate(84deg)"></div>
-      <div class="sub-tick" style="left:195.5px;top:147px;height:7px;transform:rotate(90deg)"></div>
-      <div class="sub-tick" style="left:195.2px;top:156.5px;height:3.4px;transform:rotate(96deg)"></div>
-      <div class="sub-tick" style="left:194.3px;top:162.3px;height:3.4px;transform:rotate(102deg)"></div>
-      <div class="sub-tick" style="left:192.8px;top:167.9px;height:3.4px;transform:rotate(108deg)"></div>
-      <div class="sub-tick" style="left:190.7px;top:173.4px;height:3.4px;transform:rotate(114deg)"></div>
-      <div class="sub-tick" style="left:188px;top:175px;height:7px;transform:rotate(120deg)"></div>
-      <div class="sub-tick" style="left:184.8px;top:183.6px;height:3.4px;transform:rotate(126deg)"></div>
-      <div class="sub-tick" style="left:181.1px;top:188.1px;height:3.4px;transform:rotate(132deg)"></div>
-      <div class="sub-tick" style="left:177px;top:192.3px;height:3.4px;transform:rotate(138deg)"></div>
-      <div class="sub-tick" style="left:172.4px;top:195.9px;height:3.4px;transform:rotate(144deg)"></div>
-      <div class="sub-tick" style="left:167.5px;top:195.5px;height:7px;transform:rotate(150deg)"></div>
-      <div class="sub-tick" style="left:162.3px;top:201.8px;height:3.4px;transform:rotate(156deg)"></div>
-      <div class="sub-tick" style="left:156.8px;top:203.9px;height:3.4px;transform:rotate(162deg)"></div>
-      <div class="sub-tick" style="left:151.1px;top:205.4px;height:3.4px;transform:rotate(168deg)"></div>
-      <div class="sub-tick" style="left:145.4px;top:206.3px;height:3.4px;transform:rotate(174deg)"></div>
-      <div class="sub-tick" style="left:139.5px;top:203px;height:7px;transform:rotate(180deg)"></div>
-      <div class="sub-tick" style="left:133.6px;top:206.3px;height:3.4px;transform:rotate(186deg)"></div>
-      <div class="sub-tick" style="left:127.9px;top:205.4px;height:3.4px;transform:rotate(192deg)"></div>
-      <div class="sub-tick" style="left:122.2px;top:203.9px;height:3.4px;transform:rotate(198deg)"></div>
-      <div class="sub-tick" style="left:116.7px;top:201.8px;height:3.4px;transform:rotate(204deg)"></div>
-      <div class="sub-tick" style="left:111.5px;top:195.5px;height:7px;transform:rotate(210deg)"></div>
-      <div class="sub-tick" style="left:106.6px;top:195.9px;height:3.4px;transform:rotate(216deg)"></div>
-      <div class="sub-tick" style="left:102px;top:192.3px;height:3.4px;transform:rotate(222deg)"></div>
-      <div class="sub-tick" style="left:97.9px;top:188.1px;height:3.4px;transform:rotate(228deg)"></div>
-      <div class="sub-tick" style="left:94.2px;top:183.6px;height:3.4px;transform:rotate(234deg)"></div>
-      <div class="sub-tick" style="left:91px;top:175px;height:7px;transform:rotate(240deg)"></div>
-      <div class="sub-tick" style="left:88.3px;top:173.4px;height:3.4px;transform:rotate(246deg)"></div>
-      <div class="sub-tick" style="left:86.2px;top:167.9px;height:3.4px;transform:rotate(252deg)"></div>
-      <div class="sub-tick" style="left:84.7px;top:162.3px;height:3.4px;transform:rotate(258deg)"></div>
-      <div class="sub-tick" style="left:83.8px;top:156.5px;height:3.4px;transform:rotate(264deg)"></div>
-      <div class="sub-tick" style="left:83.5px;top:147px;height:7px;transform:rotate(270deg)"></div>
-      <div class="sub-tick" style="left:83.8px;top:144.8px;height:3.4px;transform:rotate(276deg)"></div>
-      <div class="sub-tick" style="left:84.7px;top:139px;height:3.4px;transform:rotate(282deg)"></div>
-      <div class="sub-tick" style="left:86.2px;top:133.3px;height:3.4px;transform:rotate(288deg)"></div>
-      <div class="sub-tick" style="left:88.3px;top:127.9px;height:3.4px;transform:rotate(294deg)"></div>
-      <div class="sub-tick" style="left:91px;top:119px;height:7px;transform:rotate(300deg)"></div>
-      <div class="sub-tick" style="left:94.2px;top:117.7px;height:3.4px;transform:rotate(306deg)"></div>
-      <div class="sub-tick" style="left:97.9px;top:113.2px;height:3.4px;transform:rotate(312deg)"></div>
-      <div class="sub-tick" style="left:102px;top:109px;height:3.4px;transform:rotate(318deg)"></div>
-      <div class="sub-tick" style="left:106.6px;top:105.3px;height:3.4px;transform:rotate(324deg)"></div>
-      <div class="sub-tick" style="left:111.5px;top:98.5px;height:7px;transform:rotate(330deg)"></div>
-      <div class="sub-tick" style="left:116.7px;top:99.5px;height:3.4px;transform:rotate(336deg)"></div>
-      <div class="sub-tick" style="left:122.2px;top:97.4px;height:3.4px;transform:rotate(342deg)"></div>
-      <div class="sub-tick" style="left:127.9px;top:95.9px;height:3.4px;transform:rotate(348deg)"></div>
-      <div class="sub-tick" style="left:133.6px;top:94.9px;height:3.4px;transform:rotate(354deg)"></div>
-      <div class="sub-hand" style="left:138.7px;top:154px;transform:rotate(250deg)"></div>
-      <div class="sub-hub" style="left:135.8px;top:149.8px"></div>
-      <div class="ico-sole" style="left:135.8px;top:170.4px"></div>
-      <div class="ico-toe" style="left:135.8px;top:178.8px"></div>
-      <div class="sub" style="left:218.4px;top:92.4px"></div>
-      <text class="sub-num" style="left:264.6px;top:100.8px">100</text>
-      <text class="sub-num" style="left:221.2px;top:144.2px">75</text>
-      <text class="sub-num" style="left:264.6px;top:187.6px">50</text>
-      <text class="sub-num" style="left:308px;top:144.2px">25</text>
-      <div class="sub-tick" style="left:279.5px;top:91px;height:7px;transform:rotate(0deg)"></div>
-      <div class="sub-tick" style="left:285.4px;top:94.9px;height:3.4px;transform:rotate(6deg)"></div>
-      <div class="sub-tick" style="left:291.1px;top:95.9px;height:3.4px;transform:rotate(12deg)"></div>
-      <div class="sub-tick" style="left:296.8px;top:97.4px;height:3.4px;transform:rotate(18deg)"></div>
-      <div class="sub-tick" style="left:302.3px;top:99.5px;height:3.4px;transform:rotate(24deg)"></div>
-      <div class="sub-tick" style="left:307.5px;top:98.5px;height:7px;transform:rotate(30deg)"></div>
-      <div class="sub-tick" style="left:312.4px;top:105.3px;height:3.4px;transform:rotate(36deg)"></div>
-      <div class="sub-tick" style="left:317px;top:109px;height:3.4px;transform:rotate(42deg)"></div>
-      <div class="sub-tick" style="left:321.1px;top:113.2px;height:3.4px;transform:rotate(48deg)"></div>
-      <div class="sub-tick" style="left:324.8px;top:117.7px;height:3.4px;transform:rotate(54deg)"></div>
-      <div class="sub-tick" style="left:328px;top:119px;height:7px;transform:rotate(60deg)"></div>
-      <div class="sub-tick" style="left:330.7px;top:127.9px;height:3.4px;transform:rotate(66deg)"></div>
-      <div class="sub-tick" style="left:332.8px;top:133.3px;height:3.4px;transform:rotate(72deg)"></div>
-      <div class="sub-tick" style="left:334.3px;top:139px;height:3.4px;transform:rotate(78deg)"></div>
-      <div class="sub-tick" style="left:335.2px;top:144.8px;height:3.4px;transform:rotate(84deg)"></div>
-      <div class="sub-tick" style="left:335.5px;top:147px;height:7px;transform:rotate(90deg)"></div>
-      <div class="sub-tick" style="left:335.2px;top:156.5px;height:3.4px;transform:rotate(96deg)"></div>
-      <div class="sub-tick" style="left:334.3px;top:162.3px;height:3.4px;transform:rotate(102deg)"></div>
-      <div class="sub-tick" style="left:332.8px;top:167.9px;height:3.4px;transform:rotate(108deg)"></div>
-      <div class="sub-tick" style="left:330.7px;top:173.4px;height:3.4px;transform:rotate(114deg)"></div>
-      <div class="sub-tick" style="left:328px;top:175px;height:7px;transform:rotate(120deg)"></div>
-      <div class="sub-tick" style="left:324.8px;top:183.6px;height:3.4px;transform:rotate(126deg)"></div>
-      <div class="sub-tick" style="left:321.1px;top:188.1px;height:3.4px;transform:rotate(132deg)"></div>
-      <div class="sub-tick" style="left:317px;top:192.3px;height:3.4px;transform:rotate(138deg)"></div>
-      <div class="sub-tick" style="left:312.4px;top:195.9px;height:3.4px;transform:rotate(144deg)"></div>
-      <div class="sub-tick" style="left:307.5px;top:195.5px;height:7px;transform:rotate(150deg)"></div>
-      <div class="sub-tick" style="left:302.3px;top:201.8px;height:3.4px;transform:rotate(156deg)"></div>
-      <div class="sub-tick" style="left:296.8px;top:203.9px;height:3.4px;transform:rotate(162deg)"></div>
-      <div class="sub-tick" style="left:291.1px;top:205.4px;height:3.4px;transform:rotate(168deg)"></div>
-      <div class="sub-tick" style="left:285.4px;top:206.3px;height:3.4px;transform:rotate(174deg)"></div>
-      <div class="sub-tick" style="left:279.5px;top:203px;height:7px;transform:rotate(180deg)"></div>
-      <div class="sub-tick" style="left:273.6px;top:206.3px;height:3.4px;transform:rotate(186deg)"></div>
-      <div class="sub-tick" style="left:267.9px;top:205.4px;height:3.4px;transform:rotate(192deg)"></div>
-      <div class="sub-tick" style="left:262.2px;top:203.9px;height:3.4px;transform:rotate(198deg)"></div>
-      <div class="sub-tick" style="left:256.7px;top:201.8px;height:3.4px;transform:rotate(204deg)"></div>
-      <div class="sub-tick" style="left:251.5px;top:195.5px;height:7px;transform:rotate(210deg)"></div>
-      <div class="sub-tick" style="left:246.6px;top:195.9px;height:3.4px;transform:rotate(216deg)"></div>
-      <div class="sub-tick" style="left:242px;top:192.3px;height:3.4px;transform:rotate(222deg)"></div>
-      <div class="sub-tick" style="left:237.9px;top:188.1px;height:3.4px;transform:rotate(228deg)"></div>
-      <div class="sub-tick" style="left:234.2px;top:183.6px;height:3.4px;transform:rotate(234deg)"></div>
-      <div class="sub-tick" style="left:231px;top:175px;height:7px;transform:rotate(240deg)"></div>
-      <div class="sub-tick" style="left:228.3px;top:173.4px;height:3.4px;transform:rotate(246deg)"></div>
-      <div class="sub-tick" style="left:226.2px;top:167.9px;height:3.4px;transform:rotate(252deg)"></div>
-      <div class="sub-tick" style="left:224.7px;top:162.3px;height:3.4px;transform:rotate(258deg)"></div>
-      <div class="sub-tick" style="left:223.8px;top:156.5px;height:3.4px;transform:rotate(264deg)"></div>
-      <div class="sub-tick" style="left:223.5px;top:147px;height:7px;transform:rotate(270deg)"></div>
-      <div class="sub-tick" style="left:223.8px;top:144.8px;height:3.4px;transform:rotate(276deg)"></div>
-      <div class="sub-tick" style="left:224.7px;top:139px;height:3.4px;transform:rotate(282deg)"></div>
-      <div class="sub-tick" style="left:226.2px;top:133.3px;height:3.4px;transform:rotate(288deg)"></div>
-      <div class="sub-tick" style="left:228.3px;top:127.9px;height:3.4px;transform:rotate(294deg)"></div>
-      <div class="sub-tick" style="left:231px;top:119px;height:7px;transform:rotate(300deg)"></div>
-      <div class="sub-tick" style="left:234.2px;top:117.7px;height:3.4px;transform:rotate(306deg)"></div>
-      <div class="sub-tick" style="left:237.9px;top:113.2px;height:3.4px;transform:rotate(312deg)"></div>
-      <div class="sub-tick" style="left:242px;top:109px;height:3.4px;transform:rotate(318deg)"></div>
-      <div class="sub-tick" style="left:246.6px;top:105.3px;height:3.4px;transform:rotate(324deg)"></div>
-      <div class="sub-tick" style="left:251.5px;top:98.5px;height:7px;transform:rotate(330deg)"></div>
-      <div class="sub-tick" style="left:256.7px;top:99.5px;height:3.4px;transform:rotate(336deg)"></div>
-      <div class="sub-tick" style="left:262.2px;top:97.4px;height:3.4px;transform:rotate(342deg)"></div>
-      <div class="sub-tick" style="left:267.9px;top:95.9px;height:3.4px;transform:rotate(348deg)"></div>
-      <div class="sub-tick" style="left:273.6px;top:94.9px;height:3.4px;transform:rotate(354deg)"></div>
-      <div class="sub-hand" style="left:278.7px;top:154px;transform:rotate(100deg)"></div>
-      <div class="sub-hub" style="left:275.8px;top:149.8px"></div>
-      <div class="ico-flame" style="left:275.1px;top:169.0px"></div>
-
-      <text class="month">{{monthText}}</text>
-      <div class="date-box"></div>
-      <text class="date-num">{{dateText}}</text>
-
-      <div class="hand hour {{hourCls}}"></div>
-      <div class="hand minute {{minuteCls}}"></div>
-      <div class="hand second {{secondCls}}"></div>
-      <div class="hub"></div>
+  <div class="page">
+    <text class="clock">{{hh}}:{{mm}}:{{ss}}</text>
+    <text class="date">{{dateText}}</text>
+    <div class="entry" onclick="openFaces">
+      <text class="entry-txt">自带表盘 {{faceCount}} 款 ›</text>
     </div>
   </div>
 </template>
 
 <script>
-const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-  "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
+const router = require("@system.router")
 
-function stepClass(deg) {
-  let step = Math.round(deg / 3) % 120
-  if (step < 0) step += 120
-  return "r" + step
+const WEEK = ["日", "一", "二", "三", "四", "五", "六"]
+
+function pad(n) {
+  return n < 10 ? "0" + n : "" + n
 }
 
 export default {
   data: {
-    hourCls: "r0",
-    minuteCls: "r0",
-    secondCls: "r0",
-    monthText: "OCTOBER",
-    dateText: "30",
+    hh: "--",
+    mm: "--",
+    ss: "--",
+    dateText: "",
+    faceCount: 30,
     timer: null
   },
 
   onInit() {
-    this.syncAll()
-    this.timer = setInterval(() => this.syncAll(), 1000)
+    this.tick()
+    this.timer = setInterval(() => this.tick(), 1000)
+  },
+
+  onShow() {
+    this.tick()
+    if (!this.timer) {
+      this.timer = setInterval(() => this.tick(), 1000)
+    }
+  },
+
+  onHide() {
+    this.stop()
   },
 
   onDestroy() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null }
+    this.stop()
   },
 
-  syncAll() {
+  stop() {
+    if (this.timer) {
+      clearInterval(this.timer)
+      this.timer = null
+    }
+  },
+
+  tick() {
     const d = new Date()
-    const h = d.getHours()
-    const mi = d.getMinutes()
-    const s = d.getSeconds()
-    const mm = mi + s / 60
-    const hh = (h % 12) + mm / 60
-    this.hourCls = stepClass(hh * 30)
-    this.minuteCls = stepClass(mm * 6)
-    this.secondCls = stepClass(s * 6)
-    this.monthText = MONTHS[d.getMonth()]
-    this.dateText = "" + d.getDate()
+    this.hh = pad(d.getHours())
+    this.mm = pad(d.getMinutes())
+    this.ss = pad(d.getSeconds())
+    this.dateText = (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + WEEK[d.getDay()]
+  },
+
+  openFaces() {
+    router.push({ uri: "/pages/faces" })
   }
 }
 </script>
 
 <style>
-  .stage {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #0d0d0d;
-  }
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000;
+}
 
-  .dial {
-    position: relative;
-    width: 420pxpx;
-    height: 420pxpx;
-  }
+.clock {
+  color: #ffffff;
+  font-size: 64px;
+  font-weight: bold;
+}
 
-  .plate {
-    position: absolute;
-    left: 0; top: 0;
-    width: 420pxpx;
-    height: 420pxpx;
-    border-radius: 210pxpx;
-    background-color: #d6d6d3;
-  }
-  .plate-inner {
-    position: absolute;
-    left: 8.4pxpx; top: 8.4pxpx;
-    width: 403.2pxpx;
-    height: 403.2pxpx;
-    border-radius: 201.6pxpx;
-    background-color: #f4f4f1;
-  }
-  .rim {
-    position: absolute;
-    left: 0; top: 0;
-    width: 420pxpx;
-    height: 420pxpx;
-    border-radius: 210pxpx;
-    border-width: 4.2pxpx;
-    border-color: #b4b4b0;
-  }
+.date {
+  color: #8a8a8a;
+  font-size: 24px;
+  margin-top: 10px;
+}
 
-  .tick {
-    position: absolute;
-    width: 7pxpx;
-    height: 25.2pxpx;
-    border-radius: 1px;
-    background-color: #8a8a87;
-  }
+.entry {
+  width: 80%;
+  height: 60px;
+  margin-top: 40px;
+  border-radius: 30px;
+  border-width: 2px;
+  border-color: #3a3a3a;
+  background-color: #141414;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
-  .sub {
-    position: absolute;
-    width: 123.2pxpx;
-    height: 123.2pxpx;
-    border-radius: 61.6pxpx;
-    background-color: #464645;
-    border-width: 1px;
-    border-color: #2b2b2a;
-  }
-  .sub-tick {
-    position: absolute;
-    width: 1px;
-    background-color: #c2c2bf;
-  }
-  .sub-num {
-    position: absolute;
-    width: 30.8pxpx;
-    height: 19.6pxpx;
-    font-size: 15.4pxpx;
-    text-align: center;
-    color: #ececea;
-  }
-  .sub-hand {
-    position: absolute;
-    width: 2.2pxpx;
-    height: 36.4pxpx;
-    background-color: #f0f0ee;
-  }
-  .sub-hub {
-    position: absolute;
-    width: 8.4pxpx;
-    height: 8.4pxpx;
-    border-radius: 4.2pxpx;
-    background-color: #dcdcda;
-  }
-  .ico-sole {
-    position: absolute;
-    width: 8.4pxpx;
-    height: 12.6pxpx;
-    border-radius: 4.2pxpx;
-    background-color: #d2d2cf;
-  }
-  .ico-toe {
-    position: absolute;
-    width: 8.4pxpx;
-    height: 4.2pxpx;
-    border-radius: 2.8pxpx;
-    background-color: #d2d2cf;
-  }
-  .ico-flame {
-    position: absolute;
-    width: 9.8pxpx;
-    height: 15.4pxpx;
-    border-radius: 5.6pxpx;
-    background-color: #d2d2cf;
-  }
-
-  .month {
-    position: absolute;
-    left: 0;
-    top: 260.4pxpx;
-    width: 420pxpx;
-    height: 25.2pxpx;
-    font-size: 19.6pxpx;
-    text-align: center;
-    letter-spacing: 1px;
-    color: #3a3a38;
-  }
-  .date-box {
-    position: absolute;
-    left: 175pxpx;
-    top: 294pxpx;
-    width: 70pxpx;
-    height: 53.2pxpx;
-    border-width: 2.8pxpx;
-    border-color: #3a3a38;
-    border-radius: 2px;
-  }
-  .date-num {
-    position: absolute;
-    left: 175pxpx;
-    top: 302.4pxpx;
-    width: 70pxpx;
-    height: 42pxpx;
-    font-size: 33.6pxpx;
-    text-align: center;
-    color: #232321;
-  }
-
-  .hand { position: absolute; }
-
-  .hour {
-    left: 205.8pxpx;
-    top: 210pxpx;
-    width: 8.4pxpx;
-    height: 103.6pxpx;
-    border-radius: 2px;
-    background-color: #4e4e4a;
-  }
-  .minute {
-    left: 206.5pxpx;
-    top: 210pxpx;
-    width: 7pxpx;
-    height: 151.2pxpx;
-    border-radius: 2px;
-    background-color: #3f3f42;
-  }
-  .second {
-    left: 208.9pxpx;
-    top: 210pxpx;
-    width: 2.2pxpx;
-    height: 173.6pxpx;
-    background-color: #86868
-  }
-  .hub {
-    position: absolute;
-    left: 198.8pxpx;
-    top: 198.8pxpx;
-    width: 22.4pxpx;
-    height: 22.4pxpx;
-    border-radius: 11.2pxpx;
-    background-color: #d4d4d0;
-    border-width: 1px;
-    border-color: #85857f;
-  }
-
-  .r0 { transform: rotate(180deg); }
-  .r1 { transform: rotate(183deg); }
-  .r2 { transform: rotate(186deg); }
-  .r3 { transform: rotate(189deg); }
-  .r4 { transform: rotate(192deg); }
-  .r5 { transform: rotate(195deg); }
-  .r6 { transform: rotate(198deg); }
-  .r7 { transform: rotate(201deg); }
-  .r8 { transform: rotate(204deg); }
-  .r9 { transform: rotate(207deg); }
-  .r10 { transform: rotate(210deg); }
-  .r11 { transform: rotate(213deg); }
-  .r12 { transform: rotate(216deg); }
-  .r13 { transform: rotate(219deg); }
-  .r14 { transform: rotate(222deg); }
-  .r15 { transform: rotate(225deg); }
-  .r16 { transform: rotate(228deg); }
-  .r17 { transform: rotate(231deg); }
-  .r18 { transform: rotate(234deg); }
-  .r19 { transform: rotate(237deg); }
-  .r20 { transform: rotate(240deg); }
-  .r21 { transform: rotate(243deg); }
-  .r22 { transform: rotate(246deg); }
-  .r23 { transform: rotate(249deg); }
-  .r24 { transform: rotate(252deg); }
-  .r25 { transform: rotate(255deg); }
-  .r26 { transform: rotate(258deg); }
-  .r27 { transform: rotate(261deg); }
-  .r28 { transform: rotate(264deg); }
-  .r29 { transform: rotate(267deg); }
-  .r30 { transform: rotate(270deg); }
-  .r31 { transform: rotate(273deg); }
-  .r32 { transform: rotate(276deg); }
-  .r33 { transform: rotate(279deg); }
-  .r34 { transform: rotate(282deg); }
-  .r35 { transform: rotate(285deg); }
-  .r36 { transform: rotate(288deg); }
-  .r37 { transform: rotate(291deg); }
-  .r38 { transform: rotate(294deg); }
-  .r39 { transform: rotate(297deg); }
-  .r40 { transform: rotate(300deg); }
-  .r41 { transform: rotate(303deg); }
-  .r42 { transform: rotate(306deg); }
-  .r43 { transform: rotate(309deg); }
-  .r44 { transform: rotate(312deg); }
-  .r45 { transform: rotate(315deg); }
-  .r46 { transform: rotate(318deg); }
-  .r47 { transform: rotate(321deg); }
-  .r48 { transform: rotate(324deg); }
-  .r49 { transform: rotate(327deg); }
-  .r50 { transform: rotate(330deg); }
-  .r51 { transform: rotate(333deg); }
-  .r52 { transform: rotate(336deg); }
-  .r53 { transform: rotate(339deg); }
-  .r54 { transform: rotate(342deg); }
-  .r55 { transform: rotate(345deg); }
-  .r56 { transform: rotate(348deg); }
-  .r57 { transform: rotate(351deg); }
-  .r58 { transform: rotate(354deg); }
-  .r59 { transform: rotate(357deg); }
-  .r60 { transform: rotate(360deg); }
-  .r61 { transform: rotate(363deg); }
-  .r62 { transform: rotate(366deg); }
-  .r63 { transform: rotate(369deg); }
-  .r64 { transform: rotate(372deg); }
-  .r65 { transform: rotate(375deg); }
-  .r66 { transform: rotate(378deg); }
-  .r67 { transform: rotate(381deg); }
-  .r68 { transform: rotate(384deg); }
-  .r69 { transform: rotate(387deg); }
-  .r70 { transform: rotate(390deg); }
-  .r71 { transform: rotate(393deg); }
-  .r72 { transform: rotate(396deg); }
-  .r73 { transform: rotate(399deg); }
-  .r74 { transform: rotate(402deg); }
-  .r75 { transform: rotate(405deg); }
-  .r76 { transform: rotate(408deg); }
-  .r77 { transform: rotate(411deg); }
-  .r78 { transform: rotate(414deg); }
-  .r79 { transform: rotate(417deg); }
-  .r80 { transform: rotate(420deg); }
-  .r81 { transform: rotate(423deg); }
-  .r82 { transform: rotate(426deg); }
-  .r83 { transform: rotate(429deg); }
-  .r84 { transform: rotate(432deg); }
-  .r85 { transform: rotate(435deg); }
-  .r86 { transform: rotate(438deg); }
-  .r87 { transform: rotate(441deg); }
-  .r88 { transform: rotate(444deg); }
-  .r89 { transform: rotate(447deg); }
-  .r90 { transform: rotate(450deg); }
-  .r91 { transform: rotate(453deg); }
-  .r92 { transform: rotate(456deg); }
-  .r93 { transform: rotate(459deg); }
-  .r94 { transform: rotate(462deg); }
-  .r95 { transform: rotate(465deg); }
-  .r96 { transform: rotate(468deg); }
-  .r97 { transform: rotate(471deg); }
-  .r98 { transform: rotate(474deg); }
-  .r99 { transform: rotate(477deg); }
-  .r100 { transform: rotate(480deg); }
-  .r101 { transform: rotate(483deg); }
-  .r102 { transform: rotate(486deg); }
-  .r103 { transform: rotate(489deg); }
-  .r104 { transform: rotate(492deg); }
-  .r105 { transform: rotate(495deg); }
-  .r106 { transform: rotate(498deg); }
-  .r107 { transform: rotate(501deg); }
-  .r108 { transform: rotate(504deg); }
-  .r109 { transform: rotate(507deg); }
-  .r110 { transform: rotate(510deg); }
-  .r111 { transform: rotate(513deg); }
-  .r112 { transform: rotate(516deg); }
-  .r113 { transform: rotate(519deg); }
-  .r114 { transform: rotate(522deg); }
-  .r115 { transform: rotate(525deg); }
-  .r116 { transform: rotate(528deg); }
-  .r117 { transform: rotate(531deg); }
-  .r118 { transform: rotate(534deg); }
-  .r119 { transform: rotate(537deg); }
+.entry-txt {
+  color: #d8d8d8;
+  font-size: 26px;
+}
 </style>
