@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.27",
-  "versionCode": 35,
+  "versionName": "1.0.31",
+  "versionCode": 43,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -52,6 +52,9 @@
       },
       "pages/watch-face-flip": {
         "component": "watch-face-flip"
+      },
+      "pages/watch-face-mac": {
+        "component": "watch-face-mac"
       }
     }
   }

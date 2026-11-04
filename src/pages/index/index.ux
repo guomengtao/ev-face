@@ -366,6 +366,20 @@ export default {
   color: #bfb8a8;
 }
 
+/* 白卡指针：冷灰（macOS 白卡在深底上的观感） */
+.c-mac {
+  background-color: #1e2024;
+}
+.c-mac-lit {
+  background-color: #292b31;
+}
+.s-mac {
+  background-color: #e8e8ed;
+}
+.t-mac {
+  color: #c3c6cc;
+}
+
 /* 主操作：亮底 + accent 字，不加边框不加箭头 */
 .primary {
   display: flex;

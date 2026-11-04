@@ -83,5 +83,17 @@ module.exports = [
     tags: ["数字"],
     featured: 34,
     since: "1.0.24"
+  },
+  {
+    id: "mac",
+    name: "白卡指针",
+    desc: "极简圆盘",
+    route: "/pages/watch-face-mac",
+    thumb: "t-mac",
+    cls: "mac",
+    shapes: ["pill", "rect"],
+    tags: ["指针"],
+    featured: 3,
+    since: "1.0.28"
   }
 ]
