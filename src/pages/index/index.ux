@@ -338,6 +338,34 @@ export default {
   color: #7fc0a6;
 }
 
+/* 青铜罗盘：铜绿 */
+.c-bronze {
+  background-color: #1c2418;
+}
+.c-bronze-lit {
+  background-color: #26301f;
+}
+.s-bronze {
+  background-color: #8fae6b;
+}
+.t-bronze {
+  color: #a8c78a;
+}
+
+/* 翻转钟：暖灰金（翻页片的纸色） */
+.c-flip {
+  background-color: #1b1b20;
+}
+.c-flip-lit {
+  background-color: #26262e;
+}
+.s-flip {
+  background-color: #d8d0c0;
+}
+.t-flip {
+  color: #bfb8a8;
+}
+
 /* 主操作：亮底 + accent 字，不加边框不加箭头 */
 .primary {
   display: flex;

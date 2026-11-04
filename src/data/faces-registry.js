@@ -59,5 +59,29 @@ module.exports = [
     tags: ["信息"],
     featured: 10,
     since: "1.0.6"
+  },
+  {
+    id: "evpointer",
+    name: "青铜罗盘",
+    desc: "地支刻度",
+    route: "/pages/watch-face-evpointer",
+    thumb: "t-evpointer",
+    cls: "bronze",
+    shapes: ["pill", "rect"],
+    tags: ["指针"],
+    featured: 5,
+    since: "1.0.24"
+  },
+  {
+    id: "flip",
+    name: "翻转钟",
+    desc: "数字翻滚",
+    route: "/pages/watch-face-flip",
+    thumb: "t-flip",
+    cls: "flip",
+    shapes: ["pill", "rect"],
+    tags: ["数字"],
+    featured: 4,
+    since: "1.0.24"
   }
 ]

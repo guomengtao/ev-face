@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.22",
-  "versionCode": 30,
+  "versionName": "1.0.24",
+  "versionCode": 32,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -46,6 +46,12 @@
       },
       "pages/watch-face-chrono": {
         "component": "watch-face-chrono"
+      },
+      "pages/watch-face-evpointer": {
+        "component": "watch-face-evpointer"
+      },
+      "pages/watch-face-flip": {
+        "component": "watch-face-flip"
       }
     }
   }
