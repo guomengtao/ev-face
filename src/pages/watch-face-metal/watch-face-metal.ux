@@ -163,6 +163,7 @@ export default {
     this.syncHands()
     this.tick()
     this.startTimer()
+    this.markRecent()
   },
 
   onHide() {
@@ -171,6 +172,15 @@ export default {
 
   onDestroy() {
     this.stopTimer()
+  },
+
+  /* ── 记录「最近使用」──
+     记在 onShow 而不是点击入口：入口有多处（首页卡 / 列表行 / 以后更多），
+     表盘页只有一处，且能覆盖所有进入方式。存储不可用就放弃，绝不影响显示。 */
+  markRecent() {
+    try {
+      require("../../utils/recent").markRecent("metal")
+    } catch (e) {}
   },
 
   /* ── 走针：当前时刻 → 三针角度 → 120 档 class ── */

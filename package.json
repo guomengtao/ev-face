@@ -6,13 +6,16 @@
     "node": ">=8.10"
   },
   "scripts": {
+    "prestart": "node scripts/gen-routes.js",
     "start": "aiot start --watch",
+    "prebuild": "node scripts/gen-routes.js",
     "build": "aiot build",
     "bump": "node scripts/bump-version.js",
     "sync-version": "node scripts/sync-version.js",
     "check-version": "node scripts/sync-version.js --check",
     "test:recent": "node scripts/test-recent.js",
-    "prerelease": "npm run bump",
+    "check:routes": "node scripts/gen-routes.js --check",
+    "prerelease": "npm run bump && node scripts/gen-routes.js",
     "release": "aiot release",
     "lint": "eslint --format codeframe --fix --ext .ux,.js src/"
   },

@@ -166,6 +166,7 @@ export default {
 
   onShow() {
     this.refresh()
+    this.markRecent()
   },
 
   onHide() {
@@ -174,6 +175,15 @@ export default {
 
   onDestroy() {
     this.stop()
+  },
+
+  /* ── 记录「最近使用」──
+     记在 onShow 而不是点击入口：入口有多处（首页卡 / 列表行 / 以后更多），
+     表盘页只有一处，且能覆盖所有进入方式。存储不可用就放弃，绝不影响显示。 */
+  markRecent() {
+    try {
+      require("../../utils/recent").markRecent("chrono")
+    } catch (e) {}
   },
 
   /* ── 几何：12 时位按屏幕比例分配（比例封顶椭圆，见方案 §3）── */
