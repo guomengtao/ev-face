@@ -187,9 +187,16 @@ export default {
     this.closePanel()
   },
 
-  /* ── 返回（按钮，系列统一；已移除点击空白返回）── */
+  /* ── 返回（按钮，系列统一；已移除点击空白返回）──
+     2026-11-04 修「进入后退出失败」：router.replace 在本工程实测点了无响应
+     （页面纹丝不动，用户只能重启手环）。改回 back()：栈是 index → faces → 表盘，
+     back 必然回到来源页；replace 降级为兜底，栈异常时才走。 */
   goBack() {
-    router.replace({ uri: LIST_PAGE })
+    try {
+      router.back()
+    } catch (e) {
+      router.replace({ uri: LIST_PAGE })
+    }
   }
 }
 </script>

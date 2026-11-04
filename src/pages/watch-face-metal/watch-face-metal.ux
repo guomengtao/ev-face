@@ -217,9 +217,14 @@ export default {
     this.syncHands()
   },
 
-  /* ── 退出：返回目录（按钮）── */
+  /* ── 退出：返回目录（按钮）──
+     2026-11-04 修「进入后退出失败」：router.replace 实测无响应，改 back()（见 classic） */
   onBack() {
-    router.replace({ uri: LIST_PAGE })
+    try {
+      router.back()
+    } catch (e) {
+      router.replace({ uri: LIST_PAGE })
+    }
   }
 }
 </script>

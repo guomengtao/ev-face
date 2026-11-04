@@ -1,21 +1,23 @@
 <template>
   <div class="page">
-    <div class="hdr">
+    <div class="hdr {{ headCls }}">
       <text class="hdr-title">Ev表盘</text>
     </div>
 
     <div class="body">
-      <!-- 最近使用：亮一档底色（cardLight）表达「这里是你上次看的」，
+      <!-- 最近使用：同色相升一档底色（bgLit）表达「这里是你上次看的」，
            不写「最近」标签 —— ev-six 禁徽标，可点性与状态一律靠底色层次 -->
-      <div class="card card-light" onclick="openRoute(recent.route)" if="{{hasRecent}}">
+      <div class="card {{recent.cardCls}}" onclick="openRoute(recent.route)" if="{{hasRecent}}">
+        <div class="stripe {{recent.stripeCls}}"></div>
         <text class="card-title">{{recent.name}}</text>
-        <text class="card-sub">{{recent.desc}}</text>
+        <text class="card-sub {{recent.subCls}}">{{recent.desc}}</text>
       </div>
 
       <!-- 精选：按 featured 降序取前 N，展示量恒定，不随注册表增长 -->
-      <div class="card" for="{{picks}}" onclick="openRoute($item.route)">
+      <div class="card {{$item.cardCls}}" for="{{picks}}" onclick="openRoute($item.route)">
+        <div class="stripe {{$item.stripeCls}}"></div>
         <text class="card-title">{{$item.name}}</text>
-        <text class="card-sub">{{$item.desc}}</text>
+        <text class="card-sub {{$item.subCls}}">{{$item.desc}}</text>
       </div>
     </div>
 
@@ -34,19 +36,28 @@ const recent = require("../../utils/recent")
    保证首屏永远是 3 件——注册表涨到 20 款，这里也还是 3 件。 */
 const SLOTS = 3
 
-function toCard(it) {
+/* 一表一色的三种颜色全部落在 <style> 里，靠 class 拼接切换，不用动态 style。
+   2026-11-04 实测：`style="background-color:{{$item.bg}}"` 在这套 Vela 渲染器上
+   会让整张卡片不渲染（背景色与文字一并消失，首屏只剩标题和底部按钮）。
+   动态 style 只对数值型属性（chrono 表盘的 left/top/width）可靠，颜色走 class。 */
+function toCard(it, lit) {
+  const k = it.cls || ""
   return {
     id: it.id,
     name: it.name,
     desc: it.desc,
-    route: it.route
+    route: it.route,
+    cardCls: k ? (lit ? "c-" + k + "-lit" : "c-" + k) : "",
+    stripeCls: k ? "s-" + k : "",
+    subCls: k ? "t-" + k : ""
   }
 }
 
 export default {
   data: {
+    headCls: "",
     hasRecent: false,
-    recent: { id: "", name: "", desc: "", route: "" },
+    recent: { id: "", name: "", desc: "", route: "", cardCls: "", stripeCls: "", subCls: "" },
     picks: [],
     total: 0,
     destroyed: false
@@ -54,6 +65,25 @@ export default {
 
   onInit() {
     this.total = registry.length
+    this.fitScreen()
+  },
+
+  /* ── 宽屏探针（与 faces.ux 同款）──
+     媒体查询在 Vela 上恒真（faces.ux ⑤ 实测），只能运行时读 screenWidth 挂 class。
+     192 跑道屏 w<300 直接 return，类全空 = 零回归。 */
+  fitScreen() {
+    const self = this
+    try {
+      const dev = require("@system.device")
+      dev.getInfo({
+        success: function (d) {
+          const w = d && d.screenWidth ? d.screenWidth : 0
+          if (w < 300) return
+          self.headCls = "hdr-w"
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
   },
 
   /* 放在 onShow：从任一款表盘返回时，首卡才会立刻变成刚看的那款 */
@@ -107,17 +137,17 @@ export default {
   apply(head, ranked) {
     if (head) {
       this.hasRecent = true
-      this.recent = toCard(head)
+      this.recent = toCard(head, true)
     } else {
       this.hasRecent = false
-      this.recent = { id: "", name: "", desc: "", route: "" }
+      this.recent = { id: "", name: "", desc: "", route: "", cardCls: "", stripeCls: "", subCls: "" }
     }
 
     const picks = []
     const need = head ? SLOTS - 1 : SLOTS
     for (let i = 0; i < ranked.length && picks.length < need; i++) {
       if (head && ranked[i].id === head.id) continue
-      picks.push(toCard(ranked[i]))
+      picks.push(toCard(ranked[i], false))
     }
     this.picks = picks
   },
@@ -136,8 +166,18 @@ export default {
 <style>
 /* ev-six 六位开发准则：字号只有四档 44/30/28/24；页面侧 padding 12、卡片侧 8；
    禁 `·` `/` 分隔符；禁内容区箭头；可点性与层次一律靠底色，不靠符号。
-   宽度：192 - 2×12 = 168px 内容宽，卡片内 152px；@28 只放得下 4 汉字（实测 1 字 ≈ 1.33×字号）。
-   高度预算（192×490）：header 74 + 3×卡片 108 + 主操作 78 ≈ 476 / 490。
+
+   2026-11-04 视觉升级（B 案「一表一色」）：
+   ① 顶部遮挡根因 —— 192 是跑道屏，上沿是半径 96 的半圆。y=28 处左缘内收
+      96-sqrt(96²-68²)≈26px，旧版标题左边距只有 12px，前两个字必然压进圆弧
+      （faces.ux ④ 记的「y≈26 内收 30px」是同一条几何）。本版把页头下移到
+      y≈48（内收≈13px），左距 16px，彻底脱离遮罩区；方屏 336×480 顶部是圆角
+      不是半圆，页头回到 20px。
+   ② 「素」的结构原因 —— 旧版三张卡同色同形，全页只有文字，没有表盘的视觉语言。
+      跑道屏内容宽仅 152px，「4 汉字@28 (≈149px) + 缩略圆」并排放不下（差约 40px），
+      所以图形不做，改为「一表一色」：每款一个专属深色底 + 顶部 4px 主题色条
+      + 副标题染主题色。零高度成本，两种屏形同一套版式。
+   ③ 高度预算（192×490）：页头 48+34+8=90 + 3×卡片（101+6 间距）≈321 + 主操作 72 = 483。
    Vela 是 content-box：width:100% 的容器用 padding 会把整行撑出屏幕，
    故横向内缩一律交给子元素 margin，容器只在纵向用 padding。 */
 .page {
@@ -152,19 +192,24 @@ export default {
    文字被自身盒宽裁掉（实测标题只剩后半截）。 */
 .hdr {
   width: 100%;
-  height: 36px;
+  height: 44px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin: 28px 12px 10px 12px;
+  margin: 48px 16px 8px 16px;
   flex-shrink: 0;
+}
+
+/* 方屏：顶部是圆角不是半圆，不需要为圆弧让位 */
+.hdr-w {
+  margin-top: 20px;
 }
 
 .hdr-title {
   color: #ffffff;
-  font-size: 24px;
+  font-size: 30px;
   font-weight: bold;
-  line-height: 32px;
+  line-height: 34px;
   flex-shrink: 0;
 }
 
@@ -176,21 +221,26 @@ export default {
   margin-right: 12px;
 }
 
-/* 卡片：纵向 padding 11（不占位），横向内缩 8 由子元素 margin 承担 */
+/* 卡片：底色由注册表逐款指定（bg / bgLit），此处只给形状与底部内距。
+   横向内缩 8 由子元素 margin 承担；顶部色条要贴卡边，所以卡片不留左右 padding。 */
 .card {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding-top: 11px;
   padding-bottom: 11px;
   border-radius: 14px;
   background-color: #16213e;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
-/* 亮一档：最近使用（层级 bg → card → cardLight） */
-.card-light {
-  background-color: #0f3460;
+/* 顶部主题色条：宽 100% 贴卡边，圆角让两端收成小圆头。
+   它是「颜色」不是「徽标」—— 不承载状态语义，只做各款之间的色相锚点。 */
+.stripe {
+  width: 100%;
+  height: 4px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  background-color: #9fb4c7;
 }
 
 .card-title {
@@ -198,15 +248,57 @@ export default {
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
-  margin-left: 8px;
-  margin-right: 8px;
+  margin: 10px 8px 0 8px;
 }
 
 .card-sub {
-  color: #888899;
+  color: #9fb4c7;
   font-size: 24px;
   line-height: 34px;
-  margin: 6px 8px 0 8px;
+  margin: 4px 8px 0 8px;
+}
+
+/* ── 一表一色（B 案）──────────────────────────────────────────
+   注册表 cls 决定用哪一组：card 底（c-）/ 顶部色条（s-）/ 副标字色（t-）。
+   色相取自表盘自身：金属=琥珀，经典=冷蓝，码表=青绿。
+   最近使用那张用 -lit 后缀，同色相升一档，替代表盘页「最近」徽标。 */
+.c-metal {
+  background-color: #2a2419;
+}
+.c-metal-lit {
+  background-color: #3a3121;
+}
+.s-metal {
+  background-color: #e8b04b;
+}
+.t-metal {
+  color: #c9a961;
+}
+
+.c-classic {
+  background-color: #1c2733;
+}
+.c-classic-lit {
+  background-color: #263646;
+}
+.s-classic {
+  background-color: #8fb8d8;
+}
+.t-classic {
+  color: #8fb8d8;
+}
+
+.c-chrono {
+  background-color: #16281f;
+}
+.c-chrono-lit {
+  background-color: #1d3729;
+}
+.s-chrono {
+  background-color: #5fc9a0;
+}
+.t-chrono {
+  color: #7fc0a6;
 }
 
 /* 主操作：亮底 + accent 字，不加边框不加箭头 */
@@ -215,10 +307,10 @@ export default {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  min-height: 58px;
+  min-height: 56px;
   border-radius: 14px;
   background-color: #0f3460;
-  margin: 4px 12px 16px 12px;
+  margin: 4px 12px 14px 12px;
   flex-shrink: 0;
 }
 

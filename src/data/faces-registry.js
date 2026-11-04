@@ -11,6 +11,10 @@
  *   desc     一句说明（≤6 字，首页卡片副标题）
  *   route    页面路由，gen-routes.js 据此生成 manifest.router.pages
  *   thumb    缩略样式类名，固定 .t-<id>（首页 <style> 内定义，只画"型"不真渲染）
+ *   cls      首页一表一色的配色键（首页 <style> 里定义 c-/s-/t- 三组类：
+ *            卡片底色 / 顶部色条 / 副标题字色，-lit 后缀是"最近使用"升一档版本）
+ *            注意：颜色必须走 class，不能走动态 style —— 动态 style 绑颜色会让
+ *            整张卡不渲染（2026-11-04 实测）
  *   shapes   适配屏形：pill = 跑道屏 192×490；rect = 方屏 336×480
  *   tags     类别标签，列表页分组用（一个表盘只给一个主标签，避免同款出现在多组）
  *   featured 首页精选权重，0 = 不进精选位；首页按它降序取前 2
@@ -26,6 +30,7 @@ module.exports = [
     desc: "罗马刻度",
     route: "/pages/watch-face-metal",
     thumb: "t-metal",
+    cls: "metal",
     shapes: ["pill", "rect"],
     tags: ["指针"],
     featured: 30,
@@ -37,6 +42,7 @@ module.exports = [
     desc: "白底大字",
     route: "/pages/watch-face-classic",
     thumb: "t-classic",
+    cls: "classic",
     shapes: ["pill", "rect"],
     tags: ["数字"],
     featured: 20,
@@ -48,6 +54,7 @@ module.exports = [
     desc: "双小盘日期",
     route: "/pages/watch-face-chrono",
     thumb: "t-chrono",
+    cls: "chrono",
     shapes: ["pill", "rect"],
     tags: ["信息"],
     featured: 10,
