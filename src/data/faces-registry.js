@@ -17,7 +17,7 @@
  *            整张卡不渲染（2026-11-04 实测）
  *   shapes   适配屏形：pill = 跑道屏 192×490；rect = 方屏 336×480
  *   tags     类别标签，列表页分组用（一个表盘只给一个主标签，避免同款出现在多组）
- *   featured 首页精选权重，0 = 不进精选位；首页按它降序取前 2
+ *   featured 首页精选权重，0 = 不进精选位；首页按它降序取前 3（SLOTS）
  *   since    上架版本；featured 全为 0 时（无人维护）按它降序兜底，精选位不会空
  *
  * 新增一款表盘 = 加一条这里 + 建一个页面 + 页面 onShow 里写 markRecent("<id>")。
@@ -69,7 +69,7 @@ module.exports = [
     cls: "bronze",
     shapes: ["pill", "rect"],
     tags: ["指针"],
-    featured: 5,
+    featured: 35,
     since: "1.0.24"
   },
   {
@@ -81,7 +81,7 @@ module.exports = [
     cls: "flip",
     shapes: ["pill", "rect"],
     tags: ["数字"],
-    featured: 4,
+    featured: 34,
     since: "1.0.24"
   }
 ]
