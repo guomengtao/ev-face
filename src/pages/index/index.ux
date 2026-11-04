@@ -23,7 +23,6 @@ export default {
     mm: "--",
     ss: "--",
     dateText: "",
-    faceCount: 30,
     clockSize: 48,
     timer: null
   },

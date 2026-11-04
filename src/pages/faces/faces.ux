@@ -10,26 +10,21 @@
          因为 scroll 上的 wrap 支持不可靠（见文件头注释 ⑥）。 -->
     <scroll class="body {{ bodyCls }}" scroll-y="true">
       <div class="col {{ colCls }}">
-        <div class="row" onclick="openPointer">
-          <text class="name">EV 指针</text>
-          <text class="meta">指针刻度环</text>
+        <div class="row" onclick="openMetal">
+          <text class="name">仿古金属</text>
+          <text class="meta">罗马刻度</text>
         </div>
 
-        <div class="row" onclick="openFunctional">
-          <text class="name">功能表盘</text>
-          <text class="meta">电量存储时间</text>
+        <div class="row" onclick="openClassic">
+          <text class="name">经典</text>
+          <text class="meta">白底大字</text>
         </div>
       </div>
 
       <div class="col {{ colCls }}">
-        <div class="row" onclick="openFont">
-          <text class="name">字体表盘</text>
-          <text class="meta">大字抬手即读</text>
-        </div>
-
-        <div class="row link" onclick="openInventory">
-          <text class="name link-name">表盘清单</text>
-          <text class="meta">内置 30 款</text>
+        <div class="row" onclick="openChrono">
+          <text class="name">计时码表</text>
+          <text class="meta">小盘日期</text>
         </div>
       </div>
     </scroll>
@@ -76,20 +71,16 @@ export default {
     this.fitScreen()
   },
 
-  openPointer() {
-    router.push({ uri: "/pages/watch-face-evpointer" })
+  openMetal() {
+    router.push({ uri: "/pages/watch-face-metal" })
   },
 
-  openFunctional() {
-    router.push({ uri: "/pages/watch-face-functional" })
+  openClassic() {
+    router.push({ uri: "/pages/watch-face-classic" })
   },
 
-  openFont() {
-    router.push({ uri: "/pages/watch-face-font" })
-  },
-
-  openInventory() {
-    router.push({ uri: "/pages/faces-inventory" })
+  openChrono() {
+    router.push({ uri: "/pages/watch-face-chrono" })
   },
 
   back() {

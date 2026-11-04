@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
-  "name": "EV表盘",
-  "versionName": "1.0.0",
-  "versionCode": 5,
+  "name": "Ev表盘",
+  "versionName": "1.0.6",
+  "versionCode": 11,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -35,17 +35,14 @@
       "pages/faces": {
         "component": "faces"
       },
-      "pages/faces-inventory": {
-        "component": "faces-inventory"
+      "pages/watch-face-metal": {
+        "component": "watch-face-metal"
       },
-      "pages/watch-face-evpointer": {
-        "component": "watch-face-evpointer"
+      "pages/watch-face-classic": {
+        "component": "watch-face-classic"
       },
-      "pages/watch-face-functional": {
-        "component": "watch-face-functional"
-      },
-      "pages/watch-face-font": {
-        "component": "watch-face-font"
+      "pages/watch-face-chrono": {
+        "component": "watch-face-chrono"
       }
     }
   }
