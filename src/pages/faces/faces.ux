@@ -2,31 +2,25 @@
   <div class="page">
     <div class="head {{ headCls }}">
       <text class="title">表盘</text>
-      <text class="sub">共 3 款表盘</text>
+      <text class="sub">共 {{ total }} 款</text>
     </div>
 
-    <!-- 双列容器：窄屏 .col 是 column 且宽 100%，两列上下相接 = 与单列列表完全同序同观感；
-         宽屏（10Pro）body 转 row、.col 定宽 150，两列并排。不用 flex-wrap，
-         因为 scroll 上的 wrap 支持不可靠（见文件头注释 ⑥）。 -->
     <scroll class="body {{ bodyCls }}" scroll-y="true">
-      <div class="col {{ colCls }}">
-        <div class="row" onclick="openMetal">
-          <text class="name">仿古金属</text>
-          <text class="meta">罗马刻度</text>
+      <!-- 展平成一维 rows（type: head / item），一个 for 内两个 if 分流。
+           不用嵌套 for：Vela 里内层 for 的 $item 会与外层冲突，拿不到数据。
+           也不在同一个标签上同时写 for 和 if —— 该组合在本工程未验证过。 -->
+      <div class="grp-wrap" for="{{ rows }}">
+        <div class="grp" if="{{ $item.type === 'head' }}">
+          <text class="grp-txt">{{ $item.title }}</text>
         </div>
 
-        <div class="row" onclick="openClassic">
-          <text class="name">经典</text>
-          <text class="meta">白底大字</text>
+        <div class="row {{ rowCls }}" if="{{ $item.type === 'item' }}" onclick="openFace($item.route)">
+          <text class="name">{{ $item.name }}</text>
+          <text class="meta">{{ $item.desc }}</text>
         </div>
       </div>
 
-      <div class="col {{ colCls }}">
-        <div class="row" onclick="openChrono">
-          <text class="name">计时码表</text>
-          <text class="meta">小盘日期</text>
-        </div>
-      </div>
+      <text class="empty" if="{{ total === 0 }}">当前屏形暂无适配表盘</text>
     </scroll>
 
     <div class="foot" onclick="back">
@@ -37,19 +31,37 @@
 
 <script>
 const router = require("@system.router")
+const REGISTRY = require("../../data/faces-registry")
+
+/* 分组阈值：条目总数 < 6 直接平铺，不渲染分组头。
+   192×490 一屏约放 4 条，阈值 8 会出现「分组头比内容还多」；
+   3 款时本页应与改造前视觉等价，一个多余标签都不出现。 */
+const GROUP_THRESHOLD = 6
+
+function toRow(it) {
+  return { type: "item", id: it.id, name: it.name, desc: it.desc, route: it.route }
+}
 
 export default {
   data: {
     headCls: "",
     bodyCls: "",
-    colCls: ""
+    rowCls: "",
+    total: 0,
+    rows: []
   },
 
-  /* ── 宽屏探针：手环10Pro 336×480 专用（与 watch-face-functional / evpointer 同款做法）──
+  onInit() {
+    /* 先按 192 胶囊屏渲染，拿到真实尺寸后再重建 —— 绝不白屏等异步 */
+    this.build("pill")
+    this.fitScreen()
+  },
+
+  /* ── 宽屏探针：手环10Pro 336×480（与 watch-face-functional / evpointer 同款做法）──
      ① 用「页内 require」而非顶部 import —— 同一模块两种引入方式会互相干扰，
         import 出的绑定取不到、调用静默抛错（被 catch 吞）。
      ② 从 onInit 调起 —— 本工程实测 onReady 在部分页面不触发。
-     192 屏 w<300 直接 return，3 个类全空 = 逐字节零回归。 */
+     192 屏 w<300 直接 return，类全空 = 逐字节零回归。 */
   fitScreen() {
     const self = this
     try {
@@ -60,27 +72,53 @@ export default {
           if (w < 300) return
           self.headCls = "faces-head-w"
           self.bodyCls = "faces-body-w"
-          self.colCls = "faces-col-w"
+          self.rowCls = "faces-row-w"
+          /* 屏形变了要重算（shapes 过滤依赖它），否则方屏会看到跑道屏表盘 */
+          self.build("rect")
         },
         fail: function () {}
       })
     } catch (e) {}
   },
 
-  onInit() {
-    this.fitScreen()
+  /* ── 按屏形过滤 + 分组 ──
+     屏形决定「能不能用」（方屏表盘跑到 192 跑道会变形，是硬故障不是口味），
+     所以先排除，再按标签分组。注册表是唯一数据源，本页不再硬编码任何表盘名。 */
+  build(shape) {
+    const list = REGISTRY.filter(function (it) {
+      return !it.shapes || it.shapes.indexOf(shape) >= 0
+    })
+    this.total = list.length
+
+    const rows = []
+    if (list.length >= GROUP_THRESHOLD) {
+      /* 一个表盘只按主标签（tags[0]）归一组，避免同款在多个分组里重复出现 */
+      const order = []
+      const byTag = {}
+      list.forEach(function (it) {
+        const tag = (it.tags && it.tags[0]) || "其他"
+        if (!byTag[tag]) {
+          byTag[tag] = []
+          order.push(tag)
+        }
+        byTag[tag].push(it)
+      })
+      order.forEach(function (tag) {
+        rows.push({ type: "head", title: tag + " · " + byTag[tag].length })
+        byTag[tag].forEach(function (it) {
+          rows.push(toRow(it))
+        })
+      })
+    } else {
+      list.forEach(function (it) {
+        rows.push(toRow(it))
+      })
+    }
+    this.rows = rows
   },
 
-  openMetal() {
-    router.push({ uri: "/pages/watch-face-metal" })
-  },
-
-  openClassic() {
-    router.push({ uri: "/pages/watch-face-classic" })
-  },
-
-  openChrono() {
-    router.push({ uri: "/pages/watch-face-chrono" })
+  openFace(route) {
+    router.push({ uri: route })
   },
 
   back() {
@@ -90,31 +128,31 @@ export default {
 </script>
 
 <style>
-/* 2026-11-03 ev-twins 化（总纲 §3.24）：
-   ① 字号：sub/tag/meta 原为 18/16/17，全部低于 ev-six 24px 下限（一票否决），一律抬到 24。
-   ② 文案按 §7.2「单行 ≤6 位」压缩，超长的改用 lines:2 折行而不是硬裁。
-   ③ 宽屏（10Pro 336×480）按 §3.24「换版式、不换比例」：单列改双列，字号一个不动
-      （等比放大必纵向溢出，pit-20261025-29）。
+/* 2026-11-03 ev-twins 化（总纲 §3.24），2026-11-04 改为注册表驱动：
+   ① 字号：sub / meta 一律 ≥24（ev-six 24px 下限，一票否决）。
+   ② 文案按 §7.2「单行 ≤6 位」：名称与说明都控制在 6 字内。
+   ③ 宽屏（10Pro 336×480）按 §3.24「换版式、不换比例」：名称与说明由上下两行
+      改为左右同行（正文宽 312，横排不拥挤），字号一个不动（等比放大必纵向溢出，
+      pit-20261025-29）。
    ④ 顶距按屏形：胶囊屏 26px（顶部圆弧让位），宽屏 18px。
 
-   ⑤ 2026-11-03 实测纠错 A —— 媒体查询在 Vela 上不可用：
-      `@media (shape: rect)` 在 192×490 胶囊屏上**同样命中**；换 `@media (min-width: 300px)`
-      后 192 屏上**依旧命中**。两种条件都无视真实尺寸 → 媒体查询条件被当恒真处理。
-      改走本项目已验证的运行时探针（@system.device.getInfo），按 screenWidth 挂 class。
+   ⑤ 实测纠错 A —— 媒体查询在 Vela 上不可用：
+      `@media (shape: rect)` 在 192×490 胶囊屏上同样命中；`@media (min-width: 300px)`
+      依旧命中。两种条件都无视真实尺寸 → 条件被当恒真处理。
+      改走运行时探针（@system.device.getInfo），按 screenWidth 挂 class。
 
-   ⑥ 2026-11-03 实测纠错 B —— 布局方向必须显式声明：
-      quickapp 的 div **默认 flex-direction: row**，scroll 容器同样如此。原页面 .head / .row
-      从未声明方向，所以标题与副标题、名称与说明文字全被并排渲染；
-      上一版只补了 .row 的方向，卡片本身仍被 .body 排成一行（两张卡并排、第二张出屏）。
-      本版 .page / .head / .body / .col / .row 全部显式声明 column。
-      也正因 .body 会排成 row，宽屏双列直接用两个 .col 容器，不依赖 flex-wrap。
+   ⑥ 实测纠错 B —— 布局方向必须显式声明：
+      quickapp 的 div 默认 flex-direction: row，scroll 容器同样如此。原页面 .head / .row
+      未声明方向，标题与副标题、名称与说明全被并排渲染。本版 .page / .head / .body /
+      .grp-wrap / .row 全部显式声明 column。
 
-   ⑦ 2026-11-03 实测纠错 C —— 徽标（指针 / 信息 / 极简）删掉：
-      192 屏内容宽 144px 时，「EV 指针」+「指针」徽标合计 178px，一行必然放不下，
-      实测把名称硬裁成「EV 指」「功能表」「字体表」。而这三枚徽标与名称语义重复
-      （指针 / 信息 / 极简都是名称的同义复述），按 §7.3「装饰优先省掉」直接移除，
-      腾出的宽度还给名称与说明文字。body 左右内距同步 24→12（正文区 y>96 已在胶囊直边段，
-      不受圆弧内收影响），内容宽升到 168px。 */
+   ⑦ 实测纠错 C —— 徽标（指针 / 信息 / 极简）删掉：
+      192 屏内容宽 144px 时，「名称 + 徽标」合计 178px 必然放不下，实测把名称硬裁成
+      「EV 指」「功能表」「字体表」。且徽标与名称语义重复，按 §7.3「装饰优先省掉」移除。
+
+   ⑧ 2026-11-04 数据驱动：
+      表盘清单改由 src/data/faces-registry.js 提供，本页不再有硬编码行与 openXxx 方法。
+      新增表盘只改注册表，本文件零改动。分组只在条目数 ≥ 6 时出现。 */
 .page {
   width: 100%;
   height: 100%;
@@ -153,10 +191,25 @@ export default {
   padding-right: 12px;
 }
 
-.col {
+/* rows 的承载容器：一条 row 一个，内容为空时高度自然是 0，不占位 */
+.grp-wrap {
   width: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.grp {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+  padding-bottom: 2px;
+}
+
+.grp-txt {
+  color: #5a5a5a;
+  font-size: 24px;
+  lines: 1;
 }
 
 .row {
@@ -175,8 +228,7 @@ export default {
   lines: 1;
 }
 
-/* 说明文字放行两行：24px 字号在 168px 内一行只放得下 6~7 字，
-   「电量 · 存储 · 时间」这类必然超出，折行比硬裁可读。 */
+/* 说明文字放行两行：24px 在 168px 内一行只放得下 6~7 字，折行比硬裁可读 */
 .meta {
   color: #6a6a6a;
   font-size: 24px;
@@ -184,8 +236,11 @@ export default {
   lines: 2;
 }
 
-.link-name {
-  color: #8a8a8a;
+.empty {
+  color: #6a6a6a;
+  font-size: 24px;
+  padding-top: 24px;
+  padding-left: 12px;
 }
 
 .foot {
@@ -202,19 +257,20 @@ export default {
   font-size: 24px;
 }
 
-/* ── 宽屏（10Pro 336×480）版式覆盖：由 JS 按 screenWidth 挂类，不依赖媒体查询 ──
-   内容宽 336 − 24 = 312，两列各 150 + 中缝 12。 */
+/* ── 宽屏（10Pro 336×480）覆盖：由 JS 按 screenWidth 挂类，不依赖媒体查询 ── */
 .faces-head-w {
   padding-top: 18px;
 }
 
 .faces-body-w {
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
+  padding-left: 24px;
+  padding-right: 24px;
 }
 
-.faces-col-w {
-  width: 150px;
+/* 名称与说明同一行：312px 横排舒展，纵向每行省 26px，一屏能多放两条 */
+.faces-row-w {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
 }
 </style>
