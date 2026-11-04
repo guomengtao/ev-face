@@ -86,7 +86,7 @@
     <!-- 底部：日期 / 数字时间 / 返回提示 -->
     <text class="date-line {{dateCls}}">{{dateText}}</text>
     <text class="time-line {{timeCls}}">{{timeText}}</text>
-    <text class="back {{backCls}}">轻触返回</text>
+    <text class="back {{backCls}}" onclick="onBack">轻触返回</text>
   </div>
 </template>
 

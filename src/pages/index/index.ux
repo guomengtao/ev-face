@@ -2,18 +2,15 @@
   <div class="page">
     <div class="hdr {{ headCls }}">
       <text class="hdr-title">Ev表盘</text>
+      <text class="hdr-out" onclick="quitApp">退出</text>
     </div>
 
     <div class="body">
-      <!-- 最近使用：同色相升一档底色（bgLit）表达「这里是你上次看的」，
-           不写「最近」标签 —— ev-six 禁徽标，可点性与状态一律靠底色层次 -->
-      <div class="card {{recent.cardCls}}" onclick="openRoute(recent.route)" if="{{hasRecent}}">
-        <div class="stripe {{recent.stripeCls}}"></div>
-        <text class="card-title">{{recent.name}}</text>
-        <text class="card-sub {{recent.subCls}}">{{recent.desc}}</text>
-      </div>
-
-      <!-- 精选：按 featured 降序取前 N，展示量恒定，不随注册表增长 -->
+      <!-- 推荐位：顺序固定，永不重排。
+           2026-11-04 修「首页列表乱动/闪」：旧版把「最近使用」提到第一张，
+           于是每次显示都要「先按推荐序画一遍 → storage 回来再重排一遍」，
+           两帧内容不同 = 位置跳动 + 闪烁。现在顺序一次算定，
+           「最近」只用亮底（-lit）表达，不移动任何一张卡的位置。 -->
       <div class="card {{$item.cardCls}}" for="{{picks}}" onclick="openRoute($item.route)">
         <div class="stripe {{$item.stripeCls}}"></div>
         <text class="card-title">{{$item.name}}</text>
@@ -32,8 +29,7 @@ const router = require("@system.router")
 const registry = require("../../data/faces-registry")
 const recent = require("../../utils/recent")
 
-/* 首页展示量恒定：最近 1 + 精选 2。没有最近记录时精选补到 3，
-   保证首屏永远是 3 件——注册表涨到 20 款，这里也还是 3 件。 */
+/* 首页展示量恒定：固定 3 张推荐位。注册表涨到 20 款，这里还是 3 张。 */
 const SLOTS = 3
 
 /* 一表一色的三种颜色全部落在 <style> 里，靠 class 拼接切换，不用动态 style。
@@ -53,11 +49,56 @@ function toCard(it, lit) {
   }
 }
 
+/* 退出应用（真·退出，不是返回）。
+   不同快应用运行时暴露的入口不一致（exit / terminate / finish），逐个探测；
+   返回 true 只代表「调用未抛异常」，不代表一定会退到表盘桌面。 */
+function exitApp() {
+  let app = null
+  try {
+    app = require("@system.app")
+  } catch (e) {
+    return false
+  }
+  if (!app) return false
+  const methods = ["exit", "terminate", "finish"]
+  for (let i = 0; i < methods.length; i++) {
+    const name = methods[i]
+    if (typeof app[name] === "function") {
+      try {
+        app[name]()
+        return true
+      } catch (e) {
+        /* 该入口在本运行时不可用，继续试下一个 */
+      }
+    }
+  }
+  return false
+}
+
+/* 推荐序：featured 降序，同权重按 since 降序。
+   一次算定后放模块级，页面反复显示也不再排序 —— 排序本身不影响渲染，
+   但把它放 data 里会带来无谓的 re-render。 */
+let RANKED = null
+/* 当前亮底的 id。与 RANKED 同理放模块级，避免「值没变也触发一次渲染」。 */
+let LIT_ID = ""
+
+function rankPicks() {
+  const list = registry.slice(0)
+  list.sort((a, b) => {
+    const fa = a.featured || 0
+    const fb = b.featured || 0
+    if (fa !== fb) return fb - fa
+    const sa = String(a.since || "")
+    const sb = String(b.since || "")
+    if (sa === sb) return 0
+    return sa < sb ? 1 : -1
+  })
+  return list
+}
+
 export default {
   data: {
     headCls: "",
-    hasRecent: false,
-    recent: { id: "", name: "", desc: "", route: "", cardCls: "", stripeCls: "", subCls: "" },
     picks: [],
     total: 0,
     destroyed: false
@@ -66,6 +107,21 @@ export default {
   onInit() {
     this.total = registry.length
     this.fitScreen()
+    if (!RANKED) RANKED = rankPicks()
+    /* 首帧就用固定顺序铺满 3 张，不等 storage —— Vela 的 storage 有哑火史，
+       把首屏押在异步回调上会白屏。亮底随后补，位置不动。 */
+    this.applyPicks("")
+    this.syncRecent()
+  },
+
+  /* 返回首页只刷新「哪张亮底」，顺序与文字一字不动。
+     litId 没变就直接 return —— 不赋值 = 不重绘 = 不闪。 */
+  onShow() {
+    this.syncRecent()
+  },
+
+  onDestroy() {
+    this.destroyed = true
   },
 
   /* ── 宽屏探针（与 faces.ux 同款）──
@@ -86,70 +142,31 @@ export default {
     } catch (e) {}
   },
 
-  /* 放在 onShow：从任一款表盘返回时，首卡才会立刻变成刚看的那款 */
-  onShow() {
-    this.build()
-  },
-
-  onDestroy() {
-    this.destroyed = true
-  },
-
-  /* 精选排序：featured 降序；同权重按 since 降序（新版靠前）。
-     featured 全为 0（无人维护）时退化为纯 since 排序，精选位也不会空。 */
-  rankPicks() {
-    const list = registry.slice(0)
-    list.sort((a, b) => {
-      const fa = a.featured || 0
-      const fb = b.featured || 0
-      if (fa !== fb) return fb - fa
-      const sa = String(a.since || "")
-      const sb = String(b.since || "")
-      if (sa === sb) return 0
-      return sa < sb ? 1 : -1
-    })
-    return list
-  },
-
-  build() {
-    const ranked = this.rankPicks()
-    /* 先同步出首屏：storage 回调可能永远不来（Vela 实测有哑火），
-       整页内容不能押在它身上，否则首页只剩标题和底部按钮 */
-    this.apply(null, ranked)
-    recent.loadRecent((list) => {
-      if (this.destroyed) return
-      const byId = {}
-      for (let i = 0; i < registry.length; i++) byId[registry[i].id] = registry[i]
-
-      /* 归属校验：id 已下架则跳过，首页不出现点进去白屏的卡片 */
-      let head = null
+  syncRecent() {
+    const self = this
+    recent.loadRecent(function (list) {
+      if (self.destroyed) return
+      const alive = {}
+      for (let i = 0; i < registry.length; i++) alive[registry[i].id] = true
+      let id = ""
       for (let i = 0; i < list.length; i++) {
-        if (byId[list[i].id]) {
-          head = byId[list[i].id]
+        if (alive[list[i].id]) {
+          id = list[i].id
           break
         }
       }
-      this.apply(head, ranked)
+      if (id === LIT_ID) return
+      LIT_ID = id
+      self.applyPicks(id)
     })
   },
 
-  /* 主卡（可为空）+ 精选卡，一次算完 */
-  apply(head, ranked) {
-    if (head) {
-      this.hasRecent = true
-      this.recent = toCard(head, true)
-    } else {
-      this.hasRecent = false
-      this.recent = { id: "", name: "", desc: "", route: "", cardCls: "", stripeCls: "", subCls: "" }
+  applyPicks(litId) {
+    const out = []
+    for (let i = 0; i < RANKED.length && out.length < SLOTS; i++) {
+      out.push(toCard(RANKED[i], RANKED[i].id === litId))
     }
-
-    const picks = []
-    const need = head ? SLOTS - 1 : SLOTS
-    for (let i = 0; i < ranked.length && picks.length < need; i++) {
-      if (head && ranked[i].id === head.id) continue
-      picks.push(toCard(ranked[i], false))
-    }
-    this.picks = picks
+    this.picks = out
   },
 
   openRoute(route) {
@@ -159,6 +176,10 @@ export default {
 
   openFaces() {
     router.push({ uri: "/pages/faces" })
+  },
+
+  quitApp() {
+    exitApp()
   }
 }
 </script>
@@ -177,9 +198,10 @@ export default {
       跑道屏内容宽仅 152px，「4 汉字@28 (≈149px) + 缩略圆」并排放不下（差约 40px），
       所以图形不做，改为「一表一色」：每款一个专属深色底 + 顶部 4px 主题色条
       + 副标题染主题色。零高度成本，两种屏形同一套版式。
-   ③ 高度预算（192×490）：页头 48+34+8=90 + 3×卡片（101+6 间距）≈321 + 主操作 72 = 483。
+   ③ 高度预算（192×490）：页头 48+34+8=90 + 3×卡片（101+6 间距）≈321 + 主操作 72 = 493。
    Vela 是 content-box：width:100% 的容器用 padding 会把整行撑出屏幕，
-   故横向内缩一律交给子元素 margin，容器只在纵向用 padding。 */
+   故横向内缩一律交给子元素 margin，容器只在纵向用 padding。
+   ④ 列表不再重排 —— 推荐序固定，最近态只换亮底，返回首页位置零位移。 */
 .page {
   width: 100%;
   height: 100%;
@@ -192,11 +214,14 @@ export default {
    文字被自身盒宽裁掉（实测标题只剩后半截）。 */
 .hdr {
   width: 100%;
-  height: 44px;
+  height: 34px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin: 48px 16px 8px 16px;
+  justify-content: space-between;
+  /* 左右内缩交给子元素 margin：Vela 是 content-box，width:100% 再叠左右 margin
+     会整行撑出 32px，右侧内容（退出）被裁掉，2026-11-04 实测。 */
+  margin: 48px 0 8px 0;
   flex-shrink: 0;
 }
 
@@ -210,6 +235,17 @@ export default {
   font-size: 30px;
   font-weight: bold;
   line-height: 34px;
+  margin-left: 16px;
+  flex-shrink: 0;
+}
+
+/* 退出：纯文字按钮，不用底色（首页已有三张彩卡 + 一个主操作，
+   再给退出加底会抢主操作的注意力）。24px 是 ev-six 下限。 */
+.hdr-out {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 34px;
+  margin-right: 16px;
   flex-shrink: 0;
 }
 
@@ -221,7 +257,7 @@ export default {
   margin-right: 12px;
 }
 
-/* 卡片：底色由注册表逐款指定（bg / bgLit），此处只给形状与底部内距。
+/* 卡片：底色由 class 决定（c-<cls>），此处只给形状与底部内距。
    横向内缩 8 由子元素 margin 承担；顶部色条要贴卡边，所以卡片不留左右 padding。 */
 .card {
   display: flex;
@@ -261,7 +297,8 @@ export default {
 /* ── 一表一色（B 案）──────────────────────────────────────────
    注册表 cls 决定用哪一组：card 底（c-）/ 顶部色条（s-）/ 副标字色（t-）。
    色相取自表盘自身：金属=琥珀，经典=冷蓝，码表=青绿。
-   最近使用那张用 -lit 后缀，同色相升一档，替代表盘页「最近」徽标。 */
+   最近使用那张用 -lit 后缀，同色相升一档，替代「最近」徽标。
+   只换颜色，不换位置 —— 这是「不闪不乱动」的前提。 */
 .c-metal {
   background-color: #2a2419;
 }

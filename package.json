@@ -1,6 +1,6 @@
 {
   "name": "ev-face",
-  "version": "1.0.16",
+  "version": "1.0.22",
   "description": "",
   "engines": {
     "node": ">=8.10"
