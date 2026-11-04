@@ -14,13 +14,29 @@
 var STORAGE_KEY = "evface_recent_v1"
 var MAX_ITEMS = 3
 var THROTTLE_MS = 60 * 1000
+/* 读超时：超过这个时间还没回调就当"无记录"，避免首页被一次哑火卡成空屏 */
+var READ_TIMEOUT_MS = 400
 
 function isNum(v) {
   return typeof v === "number" && isFinite(v)
 }
 
+/* 单测注入用：真实环境下恒为 null，不参与运行时逻辑 */
+var storageProvider = null
+
+function setStorageProvider(fn) {
+  storageProvider = typeof fn === "function" ? fn : null
+}
+
 /* ── 取 @system.storage；拿不到就返回 null，调用方走降级 ── */
 function getStorage() {
+  if (storageProvider) {
+    try {
+      return storageProvider() || null
+    } catch (e) {
+      return null
+    }
+  }
   try {
     var s = require("@system.storage")
     return s || null
@@ -139,16 +155,34 @@ function markRecent(id, cb) {
  * 注意：不做"是否还在注册表里"的归属校验 —— 那是消费侧的职责，
  * 首页本来就要用注册表解析名称与路由，解析不到自然跳过。此处不 require 注册表，
  * 保持本模块零耦合、可单独测试。
+ *
+ * 必须带看门狗：Vela 的 @system.storage 存在"既不回调 success 也不回调 fail"
+ * 的情况（本工程已实测：首页整屏空白，无任何报错）。没有超时兜底，调用方就会
+ * 永远等不到结果，页面停在空态。超时按"无记录"处理，宁缺不卡。
  */
-function loadRecent(cb) {
+function loadRecent(cb, timeoutMs) {
   if (typeof cb !== "function") return
+  var done = false
+  function finish(list) {
+    if (done) return
+    done = true
+    cb(list)
+  }
   var storage = getStorage()
   if (!storage) {
-    cb([])
+    finish([])
     return
   }
+  var wait = isNum(timeoutMs) && timeoutMs > 0 ? timeoutMs : READ_TIMEOUT_MS
+  var timer = setTimeout(function () {
+    finish([])
+  }, wait)
   readRaw(storage, function (raw) {
-    cb(sanitize(raw))
+    if (timer) {
+      clearTimeout(timer)
+      timer = null
+    }
+    finish(sanitize(raw))
   })
 }
 
@@ -157,5 +191,6 @@ module.exports = {
   MAX_ITEMS: MAX_ITEMS,
   markRecent: markRecent,
   loadRecent: loadRecent,
-  sanitize: sanitize
+  sanitize: sanitize,
+  setStorageProvider: setStorageProvider
 }

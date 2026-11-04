@@ -1,51 +1,103 @@
 <template>
   <div class="page">
-    <text class="clock" style="font-size: {{clockSize}}px">{{hh}}:{{mm}}</text>
-    <text class="date">{{dateText}}</text>
-    <div class="entry" onclick="openFaces">
-      <text class="entry-txt">表盘列表 ›</text>
+    <div class="hdr">
+      <text class="hdr-title">Ev表盘</text>
+      <text class="hdr-time">{{hh}}:{{mm}}</text>
+    </div>
+
+    <div class="body">
+      <!-- 最近使用：看过至少一款才出现；storage 不可用则整块不渲染 -->
+      <div class="card" onclick="openRoute(recent.route)" if="{{hasRecent}}">
+        <div class="thumb" style="background-color: {{recent.t.face}}; border-color: {{recent.t.ring}}">
+          <div class="tb-h" style="background-color: {{recent.t.hand}}"></div>
+          <div class="tb-m" style="background-color: {{recent.t.hand}}"></div>
+          <div class="tb-s"></div>
+        </div>
+        <div class="card-txt">
+          <text class="badge">最近</text>
+          <text class="card-name">{{recent.name}}</text>
+          <text class="card-desc">{{recent.desc}}</text>
+        </div>
+      </div>
+
+      <!-- 精选：按 featured 降序取前 N，展示量恒定，不随注册表增长 -->
+      <div class="pick" for="{{picks}}" onclick="openRoute($item.route)">
+        <div class="thumb thumb-s" style="background-color: {{$item.t.face}}; border-color: {{$item.t.ring}}">
+          <div class="th-h" style="background-color: {{$item.t.hand}}"></div>
+          <div class="th-m" style="background-color: {{$item.t.hand}}"></div>
+          <div class="th-s"></div>
+        </div>
+        <div class="pick-txt">
+          <text class="pick-name">{{$item.name}}</text>
+          <text class="pick-desc">{{$item.desc}}</text>
+        </div>
+        <text class="chev">›</text>
+      </div>
+    </div>
+
+    <div class="all" onclick="openFaces">
+      <text class="all-txt">全部表盘 · {{total}}</text>
+      <text class="chev">›</text>
     </div>
   </div>
 </template>
 
 <script>
 const router = require("@system.router")
+const registry = require("../../data/faces-registry")
+const recent = require("../../utils/recent")
 
-const WEEK = ["日", "一", "二", "三", "四", "五", "六"]
+/* 首页展示量恒定：最近 1 + 精选 2。没有最近记录时精选补到 3，
+   保证首屏永远是 3 件——注册表涨到 20 款，这里也还是 3 件。 */
+const SLOTS = 3
+
+/* 缩略盘面配色：只画"型"不真渲染。真渲染等于把三套表盘逻辑塞进首屏，
+   20 款时启动会明显变慢。色值逐款区分到一眼能认出是谁。 */
+const THUMB = {
+  metal: { face: "#0d0b07", ring: "#b8912f", hand: "#e8d9a8" },
+  classic: { face: "#f0efe8", ring: "#2b2b2b", hand: "#161616" },
+  chrono: { face: "#e6e6e3", ring: "#b03a2e", hand: "#1a1a1a" }
+}
+
+const THUMB_FALLBACK = { face: "#151515", ring: "#555555", hand: "#e0e0e0" }
 
 function pad(n) {
   return n < 10 ? "0" + n : "" + n
+}
+
+function toCard(it) {
+  return {
+    id: it.id,
+    name: it.name,
+    desc: it.desc,
+    route: it.route,
+    t: THUMB[it.id] || THUMB_FALLBACK
+  }
 }
 
 export default {
   data: {
     hh: "--",
     mm: "--",
-    ss: "--",
-    dateText: "",
-    clockSize: 48,
-    timer: null
+    hasRecent: false,
+    recent: { id: "", name: "", desc: "", route: "", t: THUMB_FALLBACK },
+    picks: [],
+    total: 0,
+    timer: null,
+    destroyed: false
   },
 
   onInit() {
-    /* 字号按屏宽自适应：192 宽（手环9）按 0.28 系数出 ≈54px，宽屏封顶 64px */
-    try {
-      const dev = require("@system.device")
-      const info = dev.getInfo()
-      const w = info && info.screenWidth ? info.screenWidth : 192
-      this.clockSize = Math.max(28, Math.min(64, Math.round(w * 0.28)))
-    } catch (e) {
-      this.clockSize = 48
-    }
+    this.total = registry.length
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
   },
 
+  /* 放在 onShow：从任一款表盘返回时，"最近"才会立刻变成刚看的那款 */
   onShow() {
     this.tick()
-    if (!this.timer) {
-      this.timer = setInterval(() => this.tick(), 1000)
-    }
+    if (!this.timer) this.timer = setInterval(() => this.tick(), 1000)
+    this.build()
   },
 
   onHide() {
@@ -53,6 +105,7 @@ export default {
   },
 
   onDestroy() {
+    this.destroyed = true
     this.stop()
   },
 
@@ -67,8 +120,68 @@ export default {
     const d = new Date()
     this.hh = pad(d.getHours())
     this.mm = pad(d.getMinutes())
-    this.ss = pad(d.getSeconds())
-    this.dateText = (d.getMonth() + 1) + "月" + d.getDate() + "日 周" + WEEK[d.getDay()]
+  },
+
+  /* 精选排序：featured 降序；同权重按 since 降序（新版靠前）。
+     featured 全为 0（无人维护）时退化为纯 since 排序，精选位也不会空。 */
+  rankPicks() {
+    const list = registry.slice(0)
+    list.sort((a, b) => {
+      const fa = a.featured || 0
+      const fb = b.featured || 0
+      if (fa !== fb) return fb - fa
+      const sa = String(a.since || "")
+      const sb = String(b.since || "")
+      if (sa === sb) return 0
+      return sa < sb ? 1 : -1
+    })
+    return list
+  },
+
+  build() {
+    const ranked = this.rankPicks()
+    /* 先同步出首屏：storage 回调可能永远不来（Vela 实测有哑火），
+       整页内容不能押在它身上，否则首页只剩标题和底部按钮 */
+    this.apply(null, ranked)
+    recent.loadRecent((list) => {
+      if (this.destroyed) return
+      const byId = {}
+      for (let i = 0; i < registry.length; i++) byId[registry[i].id] = registry[i]
+
+      /* 归属校验：id 已下架则跳过，首页不出现点进去白屏的卡片 */
+      let head = null
+      for (let i = 0; i < list.length; i++) {
+        if (byId[list[i].id]) {
+          head = byId[list[i].id]
+          break
+        }
+      }
+      this.apply(head, ranked)
+    })
+  },
+
+  /* 主卡（face 可为空）+ 精选小行，一次算完 */
+  apply(head, ranked) {
+    if (head) {
+      this.hasRecent = true
+      this.recent = toCard(head)
+    } else {
+      this.hasRecent = false
+      this.recent = { id: "", name: "", desc: "", route: "", t: THUMB_FALLBACK }
+    }
+
+    const picks = []
+    const need = head ? SLOTS - 1 : SLOTS
+    for (let i = 0; i < ranked.length && picks.length < need; i++) {
+      if (head && ranked[i].id === head.id) continue
+      picks.push(toCard(ranked[i]))
+    }
+    this.picks = picks
+  },
+
+  openRoute(route) {
+    if (!route) return
+    router.push({ uri: route })
   },
 
   openFaces() {
@@ -78,43 +191,223 @@ export default {
 </script>
 
 <style>
+/* 注意：Vela 不支持后代选择器（.a .b 会被静默丢弃，样式不生效还不报错），
+   所以缩略盘面的逐款配色走内联 style 绑定，尺寸变体走独立类名，不嵌套。 */
 .page {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
   background-color: #000000;
 }
 
-.clock {
-  color: #ffffff;
-  font-size: 64px;
-  font-weight: bold;
-}
-
-.date {
-  color: #8a8a8a;
-  font-size: 24px;
-  margin-top: 10px;
-}
-
-.entry {
-  width: 80%;
-  height: 60px;
-  margin-top: 40px;
-  border-radius: 30px;
-  border-width: 2px;
-  border-color: #3a3a3a;
-  background-color: #141414;
+/* Vela 是 content-box：给拉伸子元素加 padding 会把整行撑出屏幕（文字被左右裁切），
+   内缩一律用 margin，不用 padding。 */
+/* 页头必须显式全宽：Vela 里不写 width 的 div 会被挤成 shrink-to-fit，
+   文字被自身盒宽裁掉（实测标题只剩后半「表盘」、时间只剩「11:」）。
+   两侧内缩改用子元素 margin —— content-box 下给容器加 padding 会把整行撑出屏幕。 */
+.hdr {
+  width: 100%;
+  height: 42px;
   display: flex;
-  justify-content: center;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
 }
 
-.entry-txt {
-  color: #d8d8d8;
-  font-size: 26px;
+.hdr-title {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: bold;
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+.hdr-time {
+  color: #56c8b8;
+  font-size: 18px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 84px;
+  border-radius: 16px;
+  background-color: #151515;
+  margin-bottom: 8px;
+}
+
+.card-txt {
+  display: flex;
+  flex-direction: column;
+  margin-left: 10px;
+  margin-right: 6px;
+  flex: 1;
+}
+
+.badge {
+  color: #56c8b8;
+  font-size: 16px;
+}
+
+.card-name {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 2px;
+}
+
+.card-desc {
+  color: #8a8a8a;
+  font-size: 17px;
+  margin-top: 2px;
+}
+
+.pick {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 54px;
+  border-radius: 13px;
+  background-color: #101010;
+  margin-bottom: 6px;
+}
+
+.pick-txt {
+  display: flex;
+  flex-direction: column;
+  margin-left: 9px;
+  margin-right: 4px;
+  flex: 1;
+}
+
+.pick-name {
+  color: #eeeeee;
+  font-size: 22px;
+}
+
+.pick-desc {
+  color: #7a7a7a;
+  font-size: 17px;
+  margin-top: 1px;
+}
+
+.chev {
+  color: #5a5a5a;
+  font-size: 20px;
+  margin-left: 2px;
+  margin-right: 8px;
+}
+
+.all {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  margin: 2px 12px 8px 12px;
+  border-radius: 23px;
+  border-width: 2px;
+  border-color: #333333;
+}
+
+.all-txt {
+  color: #d0d0d0;
+  font-size: 20px;
+}
+
+/* 主卡缩略盘面 64px；底色与环色由模板内联绑定 */
+.thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  border-width: 3px;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+/* 小行缩略盘面 32px（同一元素叠两个类，不依赖后代选择器） */
+.thumb-s {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  border-width: 2px;
+}
+
+/* 时针（上）与分针（右），中心对齐用负 margin 手算，不依赖 transform */
+.tb-h {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-left: -1px;
+  margin-top: -16px;
+  border-radius: 2px;
+}
+
+.tb-m {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 3px;
+  margin-top: -1px;
+  border-radius: 2px;
+}
+
+.tb-s {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  margin-top: -14px;
+  background-color: #e05a4f;
+}
+
+.th-h {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  margin-top: -9px;
+  border-radius: 1px;
+}
+
+.th-m {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+}
+
+.th-s {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  margin-top: -8px;
+  background-color: #e05a4f;
 }
 </style>
