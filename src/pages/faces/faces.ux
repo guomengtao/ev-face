@@ -16,12 +16,12 @@
            也不在同一个标签上同时写 for 和 if —— 该组合在本工程未验证过。 -->
       <div class="grp-wrap" for="{{ rows }}">
         <div class="grp {{ grpCls }}" if="{{ $item.type === 'head' }}">
-          <text class="grp-txt">{{ $item.title }}</text>
+          <text class="grp-txt {{ txtCls }}">{{ $item.title }}</text>
         </div>
 
         <div class="row {{ rowCls }}" if="{{ $item.type === 'item' }}" onclick="openFace($item.route)">
-          <text class="name">{{ $item.name }}</text>
-          <text class="meta">{{ $item.desc }}</text>
+          <text class="name {{ txtCls }}">{{ $item.name }}</text>
+          <text class="meta {{ txtCls }}">{{ $item.desc }}</text>
         </div>
       </div>
 
@@ -52,6 +52,7 @@ export default {
     headCls: "",
     mainCls: "",
     backCls: "",
+    txtCls: "",
     showBack: false,
     showFoot: true,
     bodyCls: "",
@@ -91,6 +92,7 @@ export default {
             self.headCls = "faces-head-c"
             self.mainCls = "faces-main-c"
             self.backCls = "faces-back-c"
+            self.txtCls = "faces-txt-c"
             self.showBack = true
             self.showFoot = false
             self.bodyCls = "faces-body-c"
@@ -339,16 +341,24 @@ export default {
   flex: 1;
 }
 
-/* 左右内距 76 → 内容宽 314（半宽 157）。y=400 处圆弧可用半宽 ≈162，
-   分割线到此仍在圆内；再配合 body 底部留白 24，最后一行落在 y<410，不出弧。 */
+/* 左右内距 94 → 内容宽 278（半宽 139）。y=420 处圆弧可用半宽恰为 ≈139，
+   分割线到此刚好收在圆内（上一版 76 时半宽 157，末段分割线压在表壳上）。
+   底部留白给到 60：滚动到底时最后一行落在 y≤406（该处半宽 ≈156），不出弧、不露半截组头。
+   注：不用 margin 收窄 —— Vela 是 content-box，width:100% 再叠左右 margin 会把整行撑出。 */
 .faces-body-c {
-  padding-left: 76px;
-  padding-right: 76px;
-  padding-bottom: 24px;
+  padding-left: 94px;
+  padding-right: 94px;
+  padding-bottom: 60px;
 }
 
-/* 圆屏纵向预算：head 76 + 标题 32 + 副标题 28 ≈ 140，body 到 442 共 ≈302px。
-   去掉底部返回条后一屏可容 3 组（组头 28 + 行 56）×3 = 252px，6 款全见不用滚。 */
+/* 圆屏列表文字居中：名称、说明、分组头统一走 text-align:center。
+   非圆屏分支 txtCls 为空，pill/rect 的左对齐渲染不受影响。 */
+.faces-txt-c {
+  text-align: center;
+}
+
+/* 圆屏纵向预算：head 76 + 标题 32 + 副标题 28 ≈ 140。
+   去掉底部返回条后正文可用 ≈266px，6 款分 3 组仍超出，靠滚动承载。 */
 .faces-row-c {
   padding-top: 4px;
   padding-bottom: 4px;
