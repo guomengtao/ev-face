@@ -1,25 +1,25 @@
 <template>
-  <div class="page">
+  <div class="page {{ pageCls }}">
     <div class="hdr {{ headCls }}">
-      <text class="hdr-title">Ev表盘</text>
-      <text class="hdr-out" onclick="quitApp">退出</text>
+      <text class="hdr-title {{ titleCls }}">Ev表盘</text>
+      <text class="hdr-out {{ outCls }}" onclick="quitApp">退出</text>
     </div>
 
-    <div class="body">
+    <div class="body {{ bodyCls }}">
       <!-- 推荐位：顺序固定，永不重排。
            2026-11-04 修「首页列表乱动/闪」：旧版把「最近使用」提到第一张，
            于是每次显示都要「先按推荐序画一遍 → storage 回来再重排一遍」，
            两帧内容不同 = 位置跳动 + 闪烁。现在顺序一次算定，
            「最近」只用亮底（-lit）表达，不移动任何一张卡的位置。 -->
-      <div class="card {{$item.cardCls}}" for="{{picks}}" onclick="openRoute($item.route)">
+      <div class="card {{$item.cardCls}} {{ cardCls }}" for="{{picks}}" onclick="openRoute($item.route)">
         <div class="stripe {{$item.stripeCls}}"></div>
-        <text class="card-title">{{$item.name}}</text>
-        <text class="card-sub {{$item.subCls}}">{{$item.desc}}</text>
+        <text class="card-title {{ cardTitleCls }}">{{$item.name}}</text>
+        <text class="card-sub {{$item.subCls}} {{ cardSubCls }}">{{$item.desc}}</text>
       </div>
     </div>
 
-    <div class="primary" onclick="openFaces">
-      <text class="primary-text">全部表盘</text>
+    <div class="primary {{ primaryCls }}" onclick="openFaces">
+      <text class="primary-text {{ primaryTextCls }}">全部表盘</text>
     </div>
   </div>
 </template>
@@ -98,7 +98,16 @@ function rankPicks() {
 
 export default {
   data: {
+    pageCls: "",
     headCls: "",
+    titleCls: "",
+    outCls: "",
+    bodyCls: "",
+    cardCls: "",
+    cardTitleCls: "",
+    cardSubCls: "",
+    primaryCls: "",
+    primaryTextCls: "",
     picks: [],
     total: 0,
     destroyed: false
@@ -124,9 +133,13 @@ export default {
     this.destroyed = true
   },
 
-  /* ── 宽屏探针（与 faces.ux 同款）──
+  /* ── 屏形探针（与 faces.ux 同款）──
      媒体查询在 Vela 上恒真（faces.ux ⑤ 实测），只能运行时读 screenWidth 挂 class。
-     192 跑道屏 w<300 直接 return，类全空 = 零回归。 */
+     192 跑道屏 w<300 直接 return，类全空 = 零回归。
+     2026-11-06 新增圆屏分支（w≥400，S4 466×466）：
+       圆屏可用区不是矩形，贴边内容会被圆弧切掉，故整页改为「纵向居中 + 居中窄列」：
+       列宽 300（两侧各 83），三卡压缩行高，主操作同宽。数值按 466 圆内接弦长算过：
+       内容带 y≈58~408，该区间半弦 ≈154（可用宽 308）> 300，故不切字。 */
   fitScreen() {
     const self = this
     try {
@@ -135,6 +148,19 @@ export default {
         success: function (d) {
           const w = d && d.screenWidth ? d.screenWidth : 0
           if (w < 300) return
+          if (w >= 400) {
+            self.pageCls = "page-c"
+            self.headCls = "hdr-c"
+            self.titleCls = "hdr-title-c"
+            self.outCls = "hdr-out-c"
+            self.bodyCls = "body-c"
+            self.cardCls = "card-c"
+            self.cardTitleCls = "card-title-c"
+            self.cardSubCls = "card-sub-c"
+            self.primaryCls = "primary-c"
+            self.primaryTextCls = "primary-text-c"
+            return
+          }
           self.headCls = "hdr-w"
         },
         fail: function () {}
@@ -398,5 +424,65 @@ export default {
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
+}
+
+/* ── 圆屏（S4 466×466）覆盖：由 JS 按 screenWidth≥400 挂类，不依赖媒体查询 ──
+   为什么整页换个版式而不是只加左右内距：圆屏没有「矩形可用区」，
+   贴左边（x=16）的文字在 y≈45 处已在圆外 —— 加内距只能救中间几行。
+   故改为「纵向居中 + 居中窄列」：内容整体居中，列宽 300，纵向高度压到 ≈350，
+   落在 y≈58~408，该区间圆内可用宽度 ≈308，恰好容得下，且四角不切字。 */
+.page-c {
+  justify-content: center;
+}
+
+.hdr-c {
+  margin: 0 0 6px 0;
+}
+
+.hdr-title-c {
+  font-size: 26px;
+  line-height: 32px;
+  margin-left: 83px;
+}
+
+.hdr-out-c {
+  font-size: 24px;
+  line-height: 32px;
+  margin-right: 83px;
+}
+
+.body-c {
+  margin-left: 83px;
+  margin-right: 83px;
+}
+
+/* 三卡在圆屏上纵向吃紧：卡片内距与行高一起收，字号守 24px 下限不动 */
+.card-c {
+  padding-bottom: 10px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+.card-title-c {
+  font-size: 24px;
+  line-height: 32px;
+  margin: 6px 8px 0 8px;
+}
+
+.card-sub-c {
+  font-size: 24px;
+  line-height: 30px;
+  margin: 0 8px 0 8px;
+}
+
+.primary-c {
+  min-height: 52px;
+  border-radius: 12px;
+  margin: 6px 83px 0 83px;
+}
+
+.primary-text-c {
+  font-size: 24px;
+  line-height: 30px;
 }
 </style>

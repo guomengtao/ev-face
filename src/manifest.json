@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.31",
-  "versionCode": 43,
+  "versionName": "1.0.36",
+  "versionCode": 48,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [

@@ -1,11 +1,11 @@
 <template>
   <div class="page">
-    <div class="head {{ headCls }}">
+    <div class="head faces-head-c">
       <text class="title">表盘</text>
-      <text class="sub">共 {{ total }} 款</text>
+      <text class="sub">w{{ probeW }} · 共 {{ total }} 款</text>
     </div>
 
-    <scroll class="body {{ bodyCls }}" scroll-y="true">
+    <scroll class="body" scroll-y="true" style="padding-left:{{padB}}px;padding-right:{{padB}}px;">
       <!-- 展平成一维 rows（type: head / item），一个 for 内两个 if 分流。
            不用嵌套 for：Vela 里内层 for 的 $item 会与外层冲突，拿不到数据。
            也不在同一个标签上同时写 for 和 if —— 该组合在本工程未验证过。 -->
@@ -23,7 +23,7 @@
       <text class="empty" if="{{ total === 0 }}">当前屏形暂无适配表盘</text>
     </scroll>
 
-    <div class="foot" onclick="back">
+    <div class="foot {{ footCls }}" onclick="back">
       <text class="foot-txt">返回</text>
     </div>
   </div>
@@ -44,9 +44,12 @@ function toRow(it) {
 
 export default {
   data: {
+    probeW: "?",
+    padB: 12,
     headCls: "",
     bodyCls: "",
     rowCls: "",
+    footCls: "",
     total: 0,
     rows: []
   },
@@ -69,16 +72,30 @@ export default {
       dev.getInfo({
         success: function (d) {
           const w = d && d.screenWidth ? d.screenWidth : 0
+          self.probeW = String(w)
           if (w < 300) return
+          /* 2026-11-06 圆屏分支（S4 466×466）：内外距全部收到居中窄列（两侧各 72），
+             底部返回条也跟着内缩成圆角块 —— 否则 466 宽的满宽条会被圆弧切掉两端。
+             ⚠️ 表盘集合暂仍按 pill 出（registry 里 6 款都还只有 pill/rect）：
+                逐款圆屏版式适配完成、验证通过后再往 shapes 加 "circle"，
+                现在若按 circle 过滤会得到空列表，比「列出来能点进去但版式未适配」更糟。 */
+          if (w >= 400) {
+            self.padB = 60
+            self.headCls = "faces-head-c"
+            self.bodyCls = "faces-body-c"
+            self.footCls = "faces-foot-c"
+            self.build("pill")
+            return
+          }
           self.headCls = "faces-head-w"
           self.bodyCls = "faces-body-w"
           self.rowCls = "faces-row-w"
           /* 屏形变了要重算（shapes 过滤依赖它），否则方屏会看到跑道屏表盘 */
           self.build("rect")
         },
-        fail: function () {}
+        fail: function () { self.probeW = "fail" }
       })
-    } catch (e) {}
+    } catch (e) { self.probeW = "err" }
   },
 
   /* ── 按屏形过滤 + 分组 ──
@@ -272,5 +289,26 @@ export default {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+}
+
+/* ── 圆屏（S4 466×466）覆盖：同由 screenWidth≥400 挂类 ──
+   圆屏没有矩形可用区，满宽内容会被圆弧切掉左右两端，故统一收进居中窄列。
+   行高不动：列表靠滚动承载条数，压行高只会更难读。 */
+.faces-head-c {
+  padding-top: 34px;
+  padding-left: 72px;
+  padding-right: 72px;
+}
+
+.faces-body-c {
+  padding-left: 60px;
+  padding-right: 60px;
+}
+
+/* 返回条满宽 466 时两端在圆外（y≈440 处可用宽度仅 ≈230），故内缩 + 圆角 */
+.faces-foot-c {
+  height: 54px;
+  margin: 0 72px 18px 72px;
+  border-radius: 12px;
 }
 </style>

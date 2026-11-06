@@ -142,6 +142,19 @@ export default {
         success: function(d) {
           const w = (d && d.screenWidth) ? d.screenWidth : 0
           if (w < 300) return
+          /* 2026-11-06 圆屏分支（S4 466×466）：与宽屏同法——盘心不动、整盘按字面量 scale 放大，
+             36 个盘内节点零改动（沿用 .w-dial 已验证的 rotate/scale 字面量方案）。
+             差异在纵向：圆屏高度只有 466，而本品版式是「品牌 + 盘 + 日期 + 时间 + 返回」五行，
+             482 高度放不下，故盘缩到 1.5 倍（276）、文字整体下压并收字号。 */
+          if (w >= 400) {
+            self.brandCls = "c-brand"
+            self.subCls = "c-sub"
+            self.dialCls = "c-dial"
+            self.dateCls = "c-date"
+            self.timeCls = "c-time"
+            self.backCls = "c-back"
+            return
+          }
           self.brandCls = "w-brand"
           self.subCls = "w-sub"
           self.dialCls = "w-dial"
@@ -446,6 +459,47 @@ export default {
     top: 446px;
     width: 100%;
     height: 26px;
+    font-size: 24px;
+    color: #9a8f72;
+  }
+
+  /* ── 圆屏适配：466×466（Watch S4）──
+     盘：184 × 1.5 = 276，left/top 88 → 占 88~364，盘心 ≈226（屏心 233，差 7px 肉眼无感）。
+     文字：日期 / 时间 / 返回下压到 370~456，圆屏 y=456 处可用宽度 ≈136，
+           「轻触返回」4 字 96px 仍放得下；再往下就会被圆弧切掉。
+     ⚠️ 这是「先能看」的过渡版式：圆屏纵向只有 466，五行版式余量不到 100px，
+        真要做精需产品决定删行或改排（例如时间并进盘内）。 */
+  .c-brand {
+    top: 12px;
+    width: 100%;
+    font-size: 24px;
+  }
+  .c-sub {
+    top: 38px;
+    width: 100%;
+    font-size: 24px;
+  }
+  .c-dial {
+    left: 88px;
+    top: 88px;
+    transform: scale(1.5);
+  }
+  .c-date {
+    top: 370px;
+    width: 100%;
+    height: 24px;
+    font-size: 24px;
+  }
+  .c-time {
+    top: 392px;
+    width: 100%;
+    height: 38px;
+    font-size: 36px;
+  }
+  .c-back {
+    top: 432px;
+    width: 100%;
+    height: 24px;
     font-size: 24px;
     color: #9a8f72;
   }
