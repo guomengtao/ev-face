@@ -1,8 +1,13 @@
 <template>
   <div class="page">
     <div class="head {{ headCls }}">
-      <text class="title">表盘</text>
-      <text class="sub">共 {{ total }} 款</text>
+      <div class="head-main {{ mainCls }}">
+        <text class="title">表盘</text>
+        <text class="sub">共 {{ total }} 款</text>
+      </div>
+      <!-- 圆屏专用：返回挪到右上角（与首页「退出」位置对称）。
+           底部满宽返回条在 466 圆屏上要占 84px，把第三行说明压掉半截，故整条不渲染。 -->
+      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">返回</text>
     </div>
 
     <scroll class="body {{ bodyCls }}" scroll-y="true">
@@ -23,7 +28,7 @@
       <text class="empty" if="{{ total === 0 }}">当前屏形暂无适配表盘</text>
     </scroll>
 
-    <div class="foot {{ footCls }}" onclick="back">
+    <div class="foot {{ footCls }}" if="{{ showFoot }}" onclick="back">
       <text class="foot-txt">返回</text>
     </div>
   </div>
@@ -45,6 +50,10 @@ function toRow(it) {
 export default {
   data: {
     headCls: "",
+    mainCls: "",
+    backCls: "",
+    showBack: false,
+    showFoot: true,
     bodyCls: "",
     rowCls: "",
     grpCls: "",
@@ -72,17 +81,21 @@ export default {
         success: function (d) {
           const w = d && d.screenWidth ? d.screenWidth : 0
           if (w < 300) return
-          /* 2026-11-06 圆屏分支（S4 466×466）：内外距全部收到居中窄列（两侧各 72），
-             底部返回条也跟着内缩成圆角块 —— 否则 466 宽的满宽条会被圆弧切掉两端。
+          /* 2026-11-06 圆屏分支（S4 466×466）：返回从底部整条改为右上角文字按钮，
+             底部不再占 84px —— 一屏从 3 条恢复到可完整容纳 6 款（3 组 × 组头+行）。
+             列表左右内距收到 76，分割线不再横贯到圆弧之外。
              ⚠️ 表盘集合暂仍按 pill 出（registry 里 6 款都还只有 pill/rect）：
                 逐款圆屏版式适配完成、验证通过后再往 shapes 加 "circle"，
                 现在若按 circle 过滤会得到空列表，比「列出来能点进去但版式未适配」更糟。 */
           if (w >= 400) {
             self.headCls = "faces-head-c"
+            self.mainCls = "faces-main-c"
+            self.backCls = "faces-back-c"
+            self.showBack = true
+            self.showFoot = false
             self.bodyCls = "faces-body-c"
             self.rowCls = "faces-row-c"
             self.grpCls = "faces-grp-c"
-            self.footCls = "faces-foot-c"
             self.build("pill")
             return
           }
@@ -273,6 +286,24 @@ export default {
   font-size: 24px;
 }
 
+/* head 的左列容器：把「标题 + 副标题」竖排包成一块，圆屏时才能与右上角「返回」横排并列。
+   非圆屏下它是 head（column）里唯一子项、占满宽度，与改动前的两个 text 直排等价。 */
+.head-main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 右上角「返回」：纯文字按钮，参照首页「退出」（24px 是 ev-six 下限）。
+   默认不渲染（showBack=false），只有圆屏挂 showBack 才出现，pill/rect 零回归。 */
+.head-back {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 34px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
 /* ── 宽屏（10Pro 336×480）覆盖：由 JS 按 screenWidth 挂类，不依赖媒体查询 ── */
 .faces-head-w {
   padding-top: 18px;
@@ -293,21 +324,31 @@ export default {
 /* ── 圆屏（S4 466×466）覆盖：同由 screenWidth≥400 挂类 ──
    圆屏没有矩形可用区，满宽内容会被圆弧切掉左右两端，故统一收进居中窄列。
    行高不动：列表靠滚动承载条数，压行高只会更难读。 */
-/* 圆屏顶距按圆弧算：y=34 处圆内可用半宽仅 ≈156，而 head 内距 72 让标题左界落在
-   -161 处 —— 实测「表盘」首字被圆弧切掉。抬到 80px（此处半宽 ≈170）才够。 */
+/* 圆屏顶距按圆弧算：y=34 处圆内可用半宽仅 ≈156，而 head 内距 76 让标题左界落在
+   -161 处 —— 实测「表盘」首字被圆弧切掉。抬到 76px 才够。
+   2026-11-06 起改为横排：左列标题、右侧「返回」，底部返回条整条取消。 */
 .faces-head-c {
+  flex-direction: row;
+  align-items: flex-start;
   padding-top: 76px;
   padding-left: 76px;
   padding-right: 76px;
 }
 
-.faces-body-c {
-  padding-left: 60px;
-  padding-right: 60px;
+.faces-main-c {
+  flex: 1;
 }
 
-/* 圆屏纵向预算吃紧：head 76 + foot 84 之后正文只剩 ≈200，按原 16px 行内距一屏
-   只放得下 2 条（第三行整条被裁）。行内距收到 6px，配合底部少留 8px，刚好露全 3 条。 */
+/* 左右内距 76 → 内容宽 314（半宽 157）。y=400 处圆弧可用半宽 ≈162，
+   分割线到此仍在圆内；再配合 body 底部留白 24，最后一行落在 y<410，不出弧。 */
+.faces-body-c {
+  padding-left: 76px;
+  padding-right: 76px;
+  padding-bottom: 24px;
+}
+
+/* 圆屏纵向预算：head 76 + 标题 32 + 副标题 28 ≈ 140，body 到 442 共 ≈302px。
+   去掉底部返回条后一屏可容 3 组（组头 28 + 行 56）×3 = 252px，6 款全见不用滚。 */
 .faces-row-c {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -317,15 +358,5 @@ export default {
 .faces-grp-c {
   padding-top: 4px;
   padding-bottom: 0;
-}
-
-/* 返回条同理：y=448 处圆弧可用半宽只有 ≈90，原 322 宽（半宽 161）两端全在圆外。
-   收成 206 宽胶囊 + 抬离底边 44px（y=422 处半宽 ≈136，留 33px 余量），
-   底色抬到 #1c1c1c —— 原来 #101010 在纯黑底上几乎看不出是个按钮。 */
-.faces-foot-c {
-  height: 46px;
-  margin: 0 130px 28px 130px;
-  border-radius: 23px;
-  background-color: #1c1c1c;
 }
 </style>
