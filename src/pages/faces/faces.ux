@@ -10,7 +10,7 @@
            不用嵌套 for：Vela 里内层 for 的 $item 会与外层冲突，拿不到数据。
            也不在同一个标签上同时写 for 和 if —— 该组合在本工程未验证过。 -->
       <div class="grp-wrap" for="{{ rows }}">
-        <div class="grp" if="{{ $item.type === 'head' }}">
+        <div class="grp {{ grpCls }}" if="{{ $item.type === 'head' }}">
           <text class="grp-txt">{{ $item.title }}</text>
         </div>
 
@@ -47,6 +47,7 @@ export default {
     headCls: "",
     bodyCls: "",
     rowCls: "",
+    grpCls: "",
     footCls: "",
     total: 0,
     rows: []
@@ -79,6 +80,8 @@ export default {
           if (w >= 400) {
             self.headCls = "faces-head-c"
             self.bodyCls = "faces-body-c"
+            self.rowCls = "faces-row-c"
+            self.grpCls = "faces-grp-c"
             self.footCls = "faces-foot-c"
             self.build("pill")
             return
@@ -290,10 +293,12 @@ export default {
 /* ── 圆屏（S4 466×466）覆盖：同由 screenWidth≥400 挂类 ──
    圆屏没有矩形可用区，满宽内容会被圆弧切掉左右两端，故统一收进居中窄列。
    行高不动：列表靠滚动承载条数，压行高只会更难读。 */
+/* 圆屏顶距按圆弧算：y=34 处圆内可用半宽仅 ≈156，而 head 内距 72 让标题左界落在
+   -161 处 —— 实测「表盘」首字被圆弧切掉。抬到 80px（此处半宽 ≈170）才够。 */
 .faces-head-c {
-  padding-top: 34px;
-  padding-left: 72px;
-  padding-right: 72px;
+  padding-top: 76px;
+  padding-left: 76px;
+  padding-right: 76px;
 }
 
 .faces-body-c {
@@ -301,10 +306,26 @@ export default {
   padding-right: 60px;
 }
 
-/* 返回条满宽 466 时两端在圆外（y≈440 处可用宽度仅 ≈230），故内缩 + 圆角 */
+/* 圆屏纵向预算吃紧：head 76 + foot 84 之后正文只剩 ≈200，按原 16px 行内距一屏
+   只放得下 2 条（第三行整条被裁）。行内距收到 6px，配合底部少留 8px，刚好露全 3 条。 */
+.faces-row-c {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* 分组头同样收：10px 上距在圆屏上等于白扔一条列表的半行，收到 4px */
+.faces-grp-c {
+  padding-top: 4px;
+  padding-bottom: 0;
+}
+
+/* 返回条同理：y=448 处圆弧可用半宽只有 ≈90，原 322 宽（半宽 161）两端全在圆外。
+   收成 206 宽胶囊 + 抬离底边 44px（y=422 处半宽 ≈136，留 33px 余量），
+   底色抬到 #1c1c1c —— 原来 #101010 在纯黑底上几乎看不出是个按钮。 */
 .faces-foot-c {
-  height: 54px;
-  margin: 0 72px 18px 72px;
-  border-radius: 12px;
+  height: 46px;
+  margin: 0 130px 28px 130px;
+  border-radius: 23px;
+  background-color: #1c1c1c;
 }
 </style>

@@ -491,10 +491,13 @@ export default {
   margin: 0 8px 0 8px;
 }
 
+/* 圆屏底部按钮：466 圆在 y≈420 以下可用宽度急剧收窄（y=466 时为 0），
+   满宽 300 的按钮底边会整条落在圆外。故收成 226 宽 + 抬离底边 40px：
+   y=426 处圆弧可用半宽 ≈130，按钮半宽 113，留 17px 余量。 */
 .primary-c {
-  min-height: 52px;
+  min-height: 48px;
   border-radius: 12px;
-  margin: 6px 83px 0 83px;
+  margin: 4px 120px 40px 120px;
 }
 
 .primary-text-c {
