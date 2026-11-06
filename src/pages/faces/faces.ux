@@ -1,11 +1,11 @@
 <template>
   <div class="page">
-    <div class="head faces-head-c">
+    <div class="head {{ headCls }}">
       <text class="title">表盘</text>
-      <text class="sub">w{{ probeW }} · 共 {{ total }} 款</text>
+      <text class="sub">共 {{ total }} 款</text>
     </div>
 
-    <scroll class="body" scroll-y="true" style="padding-left:{{padB}}px;padding-right:{{padB}}px;">
+    <scroll class="body {{ bodyCls }}" scroll-y="true">
       <!-- 展平成一维 rows（type: head / item），一个 for 内两个 if 分流。
            不用嵌套 for：Vela 里内层 for 的 $item 会与外层冲突，拿不到数据。
            也不在同一个标签上同时写 for 和 if —— 该组合在本工程未验证过。 -->
@@ -44,8 +44,6 @@ function toRow(it) {
 
 export default {
   data: {
-    probeW: "?",
-    padB: 12,
     headCls: "",
     bodyCls: "",
     rowCls: "",
@@ -72,7 +70,6 @@ export default {
       dev.getInfo({
         success: function (d) {
           const w = d && d.screenWidth ? d.screenWidth : 0
-          self.probeW = String(w)
           if (w < 300) return
           /* 2026-11-06 圆屏分支（S4 466×466）：内外距全部收到居中窄列（两侧各 72），
              底部返回条也跟着内缩成圆角块 —— 否则 466 宽的满宽条会被圆弧切掉两端。
@@ -80,7 +77,6 @@ export default {
                 逐款圆屏版式适配完成、验证通过后再往 shapes 加 "circle"，
                 现在若按 circle 过滤会得到空列表，比「列出来能点进去但版式未适配」更糟。 */
           if (w >= 400) {
-            self.padB = 60
             self.headCls = "faces-head-c"
             self.bodyCls = "faces-body-c"
             self.footCls = "faces-foot-c"
@@ -93,9 +89,9 @@ export default {
           /* 屏形变了要重算（shapes 过滤依赖它），否则方屏会看到跑道屏表盘 */
           self.build("rect")
         },
-        fail: function () { self.probeW = "fail" }
+        fail: function () {}
       })
-    } catch (e) { self.probeW = "err" }
+    } catch (e) {}
   },
 
   /* ── 按屏形过滤 + 分组 ──

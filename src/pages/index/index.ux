@@ -1,5 +1,8 @@
 <template>
   <div class="page {{ pageCls }}">
+    <!-- 圆屏顶部安全距：Vela 对根容器的纵向 padding/margin 不生效（2026-11-06 实测，
+         改 62px 前后截图 md5 完全一致），只能用显式高度的占位块把内容压下来。 -->
+    <div class="spacer {{ spacerCls }}"></div>
     <div class="hdr {{ headCls }}">
       <text class="hdr-title {{ titleCls }}">Ev表盘</text>
       <text class="hdr-out {{ outCls }}" onclick="quitApp">退出</text>
@@ -99,6 +102,7 @@ function rankPicks() {
 export default {
   data: {
     pageCls: "",
+    spacerCls: "",
     headCls: "",
     titleCls: "",
     outCls: "",
@@ -150,6 +154,7 @@ export default {
           if (w < 300) return
           if (w >= 400) {
             self.pageCls = "page-c"
+            self.spacerCls = "spacer-c"
             self.headCls = "hdr-c"
             self.titleCls = "hdr-title-c"
             self.outCls = "hdr-out-c"
@@ -432,11 +437,22 @@ export default {
    故改为「纵向居中 + 居中窄列」：内容整体居中，列宽 300，纵向高度压到 ≈350，
    落在 y≈58~408，该区间圆内可用宽度 ≈308，恰好容得下，且四角不切字。 */
 .page-c {
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 58px;
+}
+
+.spacer {
+  width: 100%;
+  height: 0;
+  flex-shrink: 0;
+}
+
+.spacer-c {
+  height: 54px;
 }
 
 .hdr-c {
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
 }
 
 .hdr-title-c {
