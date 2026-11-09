@@ -90,6 +90,9 @@ def main():
     ap.add_argument("--id", default=None)
     ap.add_argument("--name", default="EvCourseLuaPoc")
     ap.add_argument("--main", default=os.path.join(os.path.dirname(__file__), "..", "watchface", "fprj", "app", "lua", "main.lua"))
+    # 真·表盘包需要 config.json + preview.bin + uidmap.map，且入口名为 lua/main_themeN.lua
+    ap.add_argument("--baseline", default=None, help="内置包目录（本地），推其 config.json/preview.bin/uidmap.map")
+    ap.add_argument("--entry-name", default="main.lua", help="入口文件名，band 系应为 main_theme1.lua")
     ap.add_argument("--reboot", action="store_true")
     ap.add_argument("--no-reboot", dest="reboot", action="store_false")
     ap.set_defaults(reboot=False)
@@ -104,7 +107,18 @@ def main():
     wid = pick_id(watchfaces, args.id)
 
     ensure_dir(args.serial, "%s/%s/lua" % (MARKET, wid))
-    run(args.serial, "push", main_lua, "%s/%s/lua/main.lua" % (MARKET, wid))
+
+    # 先补基线三件（引擎装载必备），缺一不可
+    if args.baseline:
+        base = os.path.abspath(args.baseline)
+        for fn in ("config.json", "preview.bin", "uidmap.map"):
+            src = os.path.join(base, fn)
+            if not os.path.isfile(src):
+                raise SystemExit("基线缺文件: %s" % src)
+            run(args.serial, "push", src, "%s/%s/%s" % (MARKET, wid, fn))
+            print("[deploy] baseline %s -> %s/%s/%s" % (fn, MARKET, wid, fn))
+
+    run(args.serial, "push", main_lua, "%s/%s/lua/%s" % (MARKET, wid, args.entry_name))
 
     entry = build_entry(wid, args.name)
     idx = next((i for i, w in enumerate(watchfaces) if str(w.get("id")) == wid), -1)
@@ -126,7 +140,7 @@ def main():
     run(args.serial, "push", tmp, LIST_PATH)
     os.unlink(tmp)
 
-    print("[deploy] id=%s -> %s/%s/lua/main.lua" % (wid, MARKET, wid))
+    print("[deploy] id=%s -> %s/%s/lua/%s" % (wid, MARKET, wid, args.entry_name))
     print("[deploy] watchface_list.json 已更新，in_use=1")
 
     if args.reboot:
