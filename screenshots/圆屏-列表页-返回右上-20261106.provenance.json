@@ -1,0 +1,18 @@
+{
+  "schema": "ev-shot/1",
+  "tool": "ev-emu-cli/vela.py",
+  "created": "2026-11-06T10:37:57+08:00",
+  "devices": [
+    {
+      "serial": "emulator-11000",
+      "avd": "xiaomi_s4",
+      "screen": "466x466",
+      "skin": "xiaomi_s4"
+    }
+  ],
+  "size": [
+    601,
+    973
+  ],
+  "sha256": "d51837b4d21b476b7f8e6b2a4020fc06155d9e34e486da2649dbeb351a1101de"
+}

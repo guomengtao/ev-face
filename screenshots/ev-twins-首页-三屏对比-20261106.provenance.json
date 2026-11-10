@@ -1,0 +1,32 @@
+{
+  "schema": "ev-shot/1",
+  "tool": "ev-emubuddy/tools/dual_compare.py",
+  "created": "2026-11-06T09:20:26+08:00",
+  "title": "Ev表盘 · pages/index",
+  "image": "ev-twins-首页-三屏对比-20261106.png",
+  "size": [
+    1247,
+    890
+  ],
+  "sha256": "bed2aa0ef70ac064940681ff9aae92038f3d2331f22347c2873b1e3446ec9ee9",
+  "devices": [
+    {
+      "label": "胶囊屏 192×490",
+      "serial": "emulator-11004",
+      "screen": "192x490",
+      "skin": "xiaomi_band"
+    },
+    {
+      "label": "方屏 336×480",
+      "serial": "emulator-11002",
+      "screen": "336x480",
+      "skin": "xiaomi_band_9_pro"
+    },
+    {
+      "label": "圆形屏 466×466",
+      "serial": "emulator-11000",
+      "screen": "466x466",
+      "skin": "xiaomi_s4"
+    }
+  ]
+}
