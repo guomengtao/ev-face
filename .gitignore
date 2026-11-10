@@ -23,3 +23,6 @@ _persist_*
 _dbe_backup/
 trae_verify*
 .trae/
+
+# WIP 脏文件治理①：模拟器 dump 基线帧，可随时重 dump
+lua-poc/baseline/
