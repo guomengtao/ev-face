@@ -8,13 +8,41 @@
       "back": "Back"
     },
     "home": {
-      "settings": "Setup"
+      "title": "Ev表盘",
+      "settings": "Setup",
+      "allFaces": "All Faces"
     },
     "lang": {
       "auto": "Auto",
       "zh": "中文",
       "en": "EN",
       "ja": "日本語"
+    },
+    "faces": {
+      "metal": {
+        "name": "Metal",
+        "desc": "Roman"
+      },
+      "classic": {
+        "name": "Classic",
+        "desc": "Bold"
+      },
+      "chrono": {
+        "name": "Chrono",
+        "desc": "Dual"
+      },
+      "evpointer": {
+        "name": "Compass",
+        "desc": "Zodiac"
+      },
+      "flip": {
+        "name": "Flip",
+        "desc": "Rolling"
+      },
+      "mac": {
+        "name": "White",
+        "desc": "Minimal"
+      }
     }
   }
 }

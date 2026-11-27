@@ -8,13 +8,41 @@
       "back": "戻る"
     },
     "home": {
-      "settings": "設定"
+      "title": "Ev表盘",
+      "settings": "設定",
+      "allFaces": "全文字盤"
     },
     "lang": {
       "auto": "Auto",
       "zh": "中文",
       "en": "EN",
       "ja": "日本語"
+    },
+    "faces": {
+      "metal": {
+        "name": "金属",
+        "desc": "ローマ"
+      },
+      "classic": {
+        "name": "古典",
+        "desc": "大文字"
+      },
+      "chrono": {
+        "name": "クロノ",
+        "desc": "二盤"
+      },
+      "evpointer": {
+        "name": "羅盤",
+        "desc": "十二支"
+      },
+      "flip": {
+        "name": "フリップ",
+        "desc": "回転"
+      },
+      "mac": {
+        "name": "白カード",
+        "desc": "極簡"
+      }
     }
   }
 }

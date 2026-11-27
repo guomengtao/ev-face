@@ -8,13 +8,41 @@
       "back": "返回"
     },
     "home": {
-      "settings": "设置"
+      "title": "Ev表盘",
+      "settings": "设置",
+      "allFaces": "全部表盘"
     },
     "lang": {
       "auto": "Auto",
       "zh": "中文",
       "en": "EN",
       "ja": "日本語"
+    },
+    "faces": {
+      "metal": {
+        "name": "仿古金属",
+        "desc": "罗马刻度"
+      },
+      "classic": {
+        "name": "经典",
+        "desc": "白底大字"
+      },
+      "chrono": {
+        "name": "计时码表",
+        "desc": "双小盘日期"
+      },
+      "evpointer": {
+        "name": "青铜罗盘",
+        "desc": "地支刻度"
+      },
+      "flip": {
+        "name": "翻转钟",
+        "desc": "数字翻滚"
+      },
+      "mac": {
+        "name": "白卡指针",
+        "desc": "极简圆盘"
+      }
     }
   }
 }

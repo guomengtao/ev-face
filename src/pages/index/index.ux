@@ -4,8 +4,7 @@
          改 62px 前后截图 md5 完全一致），只能用显式高度的占位块把内容压下来。 -->
     <div class="spacer {{ spacerCls }}"></div>
     <div class="hdr {{ headCls }}">
-      <text class="hdr-title {{ titleCls }}">Ev表盘</text>
-      <text class="hdr-out {{ outCls }}" onclick="openSettings">{{ t.home.settings }}</text>
+      <text class="hdr-title {{ titleCls }}">{{ t.home.title }}</text>
     </div>
 
     <div class="body {{ bodyCls }}">
@@ -21,8 +20,13 @@
       </div>
     </div>
 
-    <div class="primary {{ primaryCls }}" onclick="openFaces">
-      <text class="primary-text {{ primaryTextCls }}">全部表盘</text>
+    <div class="bottom {{ bottomCls }}">
+      <div class="primary {{ primaryCls }}" onclick="openFaces">
+        <text class="primary-text {{ primaryTextCls }}">{{ t.home.allFaces }}</text>
+      </div>
+      <div class="bottom-set" onclick="openSettings">
+        <text class="bottom-set-text {{ bottomSetTextCls }}">{{ t.home.settings }}</text>
+      </div>
     </div>
   </div>
 </template>
@@ -40,14 +44,15 @@ const SLOTS = 3
    2026-11-04 实测：`style="background-color:{{$item.bg}}"` 在这套 Vela 渲染器上
    会让整张卡片不渲染（背景色与文字一并消失，首屏只剩标题和底部按钮）。
    动态 style 只对数值型属性（chrono 表盘的 left/top/width）可靠，颜色走 class。 */
-function toCard(it, lit) {
+function toCard(it, lit, t, compact) {
   const k = it.cls || ""
+  const tr = t && t.faces ? t.faces[it.id] : null
   return {
     id: it.id,
-    name: it.name,
-    desc: it.desc,
+    name: tr ? tr.name : it.name,
+    desc: tr ? tr.desc : it.desc,
     route: it.route,
-    cardCls: k ? (lit ? "c-" + k + "-lit" : "c-" + k) : "",
+    cardCls: (k ? (lit ? "c-" + k + "-lit" : "c-" + k) : "") + (compact ? " card-p" : ""),
     stripeCls: k ? "s-" + k : "",
     subCls: k ? "t-" + k : ""
   }
@@ -85,8 +90,11 @@ export default {
     cardCls: "",
     cardTitleCls: "",
     cardSubCls: "",
+    bottomCls: "",
     primaryCls: "",
     primaryTextCls: "",
+    bottomSetTextCls: "",
+    compact: false,
     picks: [],
     total: 0,
     destroyed: false,
@@ -115,19 +123,32 @@ export default {
   /* 读语言偏好。只翻入口按钮文字（品牌名 Ev表盘 不翻，属产品名）。 */
   loadLocale() {
     const self = this
+    /* 同步兜底：设置页切完语言会把偏好写进模块缓存，返回时无需等 storage 回调 */
+    const mem = I18N.getPref()
+    if (mem !== null && mem !== undefined) {
+      this.t = I18N.forPref(mem)
+      this.applyPicks(LIT_ID)
+    }
     try {
       const storage = require("@system.storage")
       storage.get({
         key: "evface_locale",
         success: function (v) {
-          if (!self.destroyed) self.t = I18N.forPref(v || "auto")
+          if (!self.destroyed) {
+            self.t = I18N.forPref(v || "auto")
+            self.applyPicks(LIT_ID)
+          }
         },
         fail: function () {
-          if (!self.destroyed) self.t = I18N.forPref("auto")
+          if (!self.destroyed) {
+            self.t = I18N.forPref("auto")
+            self.applyPicks(LIT_ID)
+          }
         }
       })
     } catch (e) {
       this.t = I18N.forPref("auto")
+      this.applyPicks(LIT_ID)
     }
   },
 
@@ -149,19 +170,26 @@ export default {
       dev.getInfo({
         success: function (d) {
           const w = d && d.screenWidth ? d.screenWidth : 0
-          if (w < 300) return
+          if (w < 300) {
+            self.bottomCls = "bottom-p"
+            self.bottomSetTextCls = "bottom-set-text-p"
+            self.compact = true
+            self.applyPicks(LIT_ID)
+            return
+          }
           if (w >= 400) {
             self.pageCls = "page-c"
             self.spacerCls = "spacer-c"
             self.headCls = "hdr-c"
             self.titleCls = "hdr-title-c"
-            self.outCls = "hdr-out-c"
             self.bodyCls = "body-c"
             self.cardCls = "card-c"
             self.cardTitleCls = "card-title-c"
             self.cardSubCls = "card-sub-c"
+            self.bottomCls = "bottom-c"
             self.primaryCls = "primary-c"
             self.primaryTextCls = "primary-text-c"
+            self.bottomSetTextCls = "bottom-set-text-c"
             return
           }
           self.headCls = "hdr-w"
@@ -191,9 +219,10 @@ export default {
   },
 
   applyPicks(litId) {
+    if (!RANKED) return
     const out = []
     for (let i = 0; i < RANKED.length && out.length < SLOTS; i++) {
-      out.push(toCard(RANKED[i], RANKED[i].id === litId))
+      out.push(toCard(RANKED[i], RANKED[i].id === litId, this.t, this.compact))
     }
     this.picks = out
   },
@@ -409,6 +438,30 @@ export default {
   color: #c3c6cc;
 }
 
+/* 底部区：主操作 + 设置次入口。设置从页头下移后，页头不再有右侧按钮，
+   192 屏不再受标题与 Setup 抢宽度的限制。 */
+.bottom {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.bottom-set {
+  width: 100%;
+  height: 26px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-set-text {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 26px;
+}
+
 /* 主操作：亮底 + accent 字，不加边框不加箭头 */
 .primary {
   display: flex;
@@ -418,7 +471,7 @@ export default {
   min-height: 56px;
   border-radius: 14px;
   background-color: #0f3460;
-  margin: 4px 12px 14px 12px;
+  margin: 4px 12px 2px 12px;
   flex-shrink: 0;
 }
 
@@ -495,11 +548,25 @@ export default {
 .primary-c {
   min-height: 48px;
   border-radius: 12px;
-  margin: 4px 120px 40px 120px;
+  margin: 4px 120px 0 120px;
 }
 
 .primary-text-c {
   font-size: 24px;
   line-height: 30px;
+}
+
+/* 192 跑道屏高度 490：设置行 26px 需从卡片挤出来 */
+.card-p {
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+}
+
+.bottom-set-text-p {
+  line-height: 24px;
+}
+
+.bottom-set-text-c {
+  margin-bottom: 30px;
 }
 </style>

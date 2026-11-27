@@ -18,13 +18,41 @@ const DICT = {
       back: '返回'
     },
     home: {
-      settings: '设置'
+      title: 'Ev表盘',
+      settings: '设置',
+      allFaces: '全部表盘'
     },
     lang: {
       auto: 'Auto',
       zh: '中文',
       en: 'EN',
       ja: '日本語'
+    },
+    faces: {
+      metal: {
+        name: '仿古金属',
+        desc: '罗马刻度'
+      },
+      classic: {
+        name: '经典',
+        desc: '白底大字'
+      },
+      chrono: {
+        name: '计时码表',
+        desc: '双小盘日期'
+      },
+      evpointer: {
+        name: '青铜罗盘',
+        desc: '地支刻度'
+      },
+      flip: {
+        name: '翻转钟',
+        desc: '数字翻滚'
+      },
+      mac: {
+        name: '白卡指针',
+        desc: '极简圆盘'
+      }
     }
   },
   en: {
@@ -36,13 +64,41 @@ const DICT = {
       back: 'Back'
     },
     home: {
-      settings: 'Setup'
+      title: 'Ev表盘',
+      settings: 'Setup',
+      allFaces: 'All Faces'
     },
     lang: {
       auto: 'Auto',
       zh: '中文',
       en: 'EN',
       ja: '日本語'
+    },
+    faces: {
+      metal: {
+        name: 'Metal',
+        desc: 'Roman'
+      },
+      classic: {
+        name: 'Classic',
+        desc: 'Bold'
+      },
+      chrono: {
+        name: 'Chrono',
+        desc: 'Dual'
+      },
+      evpointer: {
+        name: 'Compass',
+        desc: 'Zodiac'
+      },
+      flip: {
+        name: 'Flip',
+        desc: 'Rolling'
+      },
+      mac: {
+        name: 'White',
+        desc: 'Minimal'
+      }
     }
   },
   ja: {
@@ -54,13 +110,41 @@ const DICT = {
       back: '戻る'
     },
     home: {
-      settings: '設定'
+      title: 'Ev表盘',
+      settings: '設定',
+      allFaces: '全文字盤'
     },
     lang: {
       auto: 'Auto',
       zh: '中文',
       en: 'EN',
       ja: '日本語'
+    },
+    faces: {
+      metal: {
+        name: '金属',
+        desc: 'ローマ'
+      },
+      classic: {
+        name: '古典',
+        desc: '大文字'
+      },
+      chrono: {
+        name: 'クロノ',
+        desc: '二盤'
+      },
+      evpointer: {
+        name: '羅盤',
+        desc: '十二支'
+      },
+      flip: {
+        name: 'フリップ',
+        desc: '回転'
+      },
+      mac: {
+        name: '白カード',
+        desc: '極簡'
+      }
     }
   }
 }
@@ -109,11 +193,20 @@ function forPref(pref) {
   return getT(resolveLang(pref))
 }
 
+/* 模块级偏好缓存：设置页切语言后返回首页时，storage.get 的异步回调不可靠，
+   首页 onShow 先同步读这里立即刷新，再用 storage 结果覆盖兜底。
+   同一快应用内所有页面共享模块实例，故可行。 */
+let MEM_PREF = null
+function setPref(pref) { MEM_PREF = pref }
+function getPref() { return MEM_PREF }
+
 module.exports = {
   DICT: DICT,
   getT: getT,
   norm: norm,
   langFromPref: langFromPref,
   resolveLang: resolveLang,
-  forPref: forPref
+  forPref: forPref,
+  setPref: setPref,
+  getPref: getPref
 }

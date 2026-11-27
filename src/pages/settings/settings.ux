@@ -127,6 +127,7 @@ export default {
 
   applyPref(pref) {
     const clean = LOCALES.indexOf(pref) >= 0 ? pref : "auto"
+    I18N.setPref(clean)
     this.pref = clean
     this.lang = I18N.resolveLang(clean)
     this.t = I18N.getT(this.lang)
