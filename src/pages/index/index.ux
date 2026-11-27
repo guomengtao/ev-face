@@ -5,7 +5,7 @@
     <div class="spacer {{ spacerCls }}"></div>
     <div class="hdr {{ headCls }}">
       <text class="hdr-title {{ titleCls }}">Ev表盘</text>
-      <text class="hdr-out {{ outCls }}" onclick="quitApp">退出</text>
+      <text class="hdr-out {{ outCls }}" onclick="openSettings">{{ t.home.settings }}</text>
     </div>
 
     <div class="body {{ bodyCls }}">
@@ -31,6 +31,7 @@
 const router = require("@system.router")
 const registry = require("../../data/faces-registry")
 const recent = require("../../utils/recent")
+const I18N = require("../../common/i18n")
 
 /* 首页展示量恒定：固定 3 张推荐位。注册表涨到 20 款，这里还是 3 张。 */
 const SLOTS = 3
@@ -50,32 +51,6 @@ function toCard(it, lit) {
     stripeCls: k ? "s-" + k : "",
     subCls: k ? "t-" + k : ""
   }
-}
-
-/* 退出应用（真·退出，不是返回）。
-   不同快应用运行时暴露的入口不一致（exit / terminate / finish），逐个探测；
-   返回 true 只代表「调用未抛异常」，不代表一定会退到表盘桌面。 */
-function exitApp() {
-  let app = null
-  try {
-    app = require("@system.app")
-  } catch (e) {
-    return false
-  }
-  if (!app) return false
-  const methods = ["exit", "terminate", "finish"]
-  for (let i = 0; i < methods.length; i++) {
-    const name = methods[i]
-    if (typeof app[name] === "function") {
-      try {
-        app[name]()
-        return true
-      } catch (e) {
-        /* 该入口在本运行时不可用，继续试下一个 */
-      }
-    }
-  }
-  return false
 }
 
 /* 推荐序：featured 降序，同权重按 since 降序。
@@ -114,11 +89,13 @@ export default {
     primaryTextCls: "",
     picks: [],
     total: 0,
-    destroyed: false
+    destroyed: false,
+    t: I18N.forPref("auto")
   },
 
   onInit() {
     this.total = registry.length
+    this.loadLocale()
     this.fitScreen()
     if (!RANKED) RANKED = rankPicks()
     /* 首帧就用固定顺序铺满 3 张，不等 storage —— Vela 的 storage 有哑火史，
@@ -130,7 +107,28 @@ export default {
   /* 返回首页只刷新「哪张亮底」，顺序与文字一字不动。
      litId 没变就直接 return —— 不赋值 = 不重绘 = 不闪。 */
   onShow() {
+    /* 设置页切了语言后返回，首页文字要跟着变 */
+    this.loadLocale()
     this.syncRecent()
+  },
+
+  /* 读语言偏好。只翻入口按钮文字（品牌名 Ev表盘 不翻，属产品名）。 */
+  loadLocale() {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evface_locale",
+        success: function (v) {
+          if (!self.destroyed) self.t = I18N.forPref(v || "auto")
+        },
+        fail: function () {
+          if (!self.destroyed) self.t = I18N.forPref("auto")
+        }
+      })
+    } catch (e) {
+      this.t = I18N.forPref("auto")
+    }
   },
 
   onDestroy() {
@@ -209,8 +207,8 @@ export default {
     router.push({ uri: "/pages/faces" })
   },
 
-  quitApp() {
-    exitApp()
+  openSettings() {
+    router.push({ uri: "/pages/settings" })
   }
 }
 </script>
