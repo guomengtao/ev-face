@@ -1,0 +1,20 @@
+{
+  "message": {
+    "settings": {
+      "title": "設定",
+      "language": "言語",
+      "version": "版",
+      "quit": "終了",
+      "back": "戻る"
+    },
+    "home": {
+      "settings": "設定"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  }
+}

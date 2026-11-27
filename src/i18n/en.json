@@ -1,1 +1,20 @@
-{"a":{"b":"hello"}}
+{
+  "message": {
+    "settings": {
+      "title": "Settings",
+      "language": "Lang",
+      "version": "Ver",
+      "quit": "Quit",
+      "back": "Back"
+    },
+    "home": {
+      "settings": "Setup"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  }
+}

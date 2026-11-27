@@ -1,1 +1,20 @@
-{"a":{"b":"default hello"}}
+{
+  "message": {
+    "settings": {
+      "title": "设置",
+      "language": "语言",
+      "version": "版本",
+      "quit": "退出应用",
+      "back": "返回"
+    },
+    "home": {
+      "settings": "设置"
+    },
+    "lang": {
+      "auto": "Auto",
+      "zh": "中文",
+      "en": "EN",
+      "ja": "日本語"
+    }
+  }
+}
