@@ -47,7 +47,7 @@ export default {
     bodyCls: "",
     showBack: false,
     showFoot: true,
-    t: I18N.forPref("auto"),
+    t: I18N.getT("zh"),
     pref: "auto",
     lang: "zh",
     langLabel: "Auto",

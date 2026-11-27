@@ -90,7 +90,7 @@ export default {
     picks: [],
     total: 0,
     destroyed: false,
-    t: I18N.forPref("auto")
+    t: I18N.getT("zh")
   },
 
   onInit() {
