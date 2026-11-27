@@ -134,16 +134,12 @@ export default {
       storage.get({
         key: "evface_locale",
         success: function (v) {
-          if (!self.destroyed) {
-            self.t = I18N.forPref(v || "auto")
-            self.applyPicks(LIT_ID)
-          }
+          self.t = I18N.forPref(v || "auto")
+          self.applyPicks(LIT_ID)
         },
         fail: function () {
-          if (!self.destroyed) {
-            self.t = I18N.forPref("auto")
-            self.applyPicks(LIT_ID)
-          }
+          self.t = I18N.forPref("auto")
+          self.applyPicks(LIT_ID)
         }
       })
     } catch (e) {
