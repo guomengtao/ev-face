@@ -2,12 +2,12 @@
   <div class="page">
     <div class="head {{ headCls }}">
       <div class="head-main {{ mainCls }}">
-        <text class="title">表盘</text>
-        <text class="sub">共 {{ total }} 款</text>
+        <text class="title">{{ t.list.title }}</text>
+        <text class="sub">{{ totalText }}</text>
       </div>
       <!-- 圆屏专用：返回挪到右上角（与首页「退出」位置对称）。
            底部满宽返回条在 466 圆屏上要占 84px，把第三行说明压掉半截，故整条不渲染。 -->
-      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">返回</text>
+      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.list.back }}</text>
     </div>
 
     <scroll class="body {{ bodyCls }}" scroll-y="true">
@@ -25,11 +25,11 @@
         </div>
       </div>
 
-      <text class="empty" if="{{ total === 0 }}">当前屏形暂无适配表盘</text>
+      <text class="empty" if="{{ total === 0 }}">{{ t.list.empty }}</text>
     </scroll>
 
     <div class="foot {{ footCls }}" if="{{ showFoot }}" onclick="back">
-      <text class="foot-txt">返回</text>
+      <text class="foot-txt">{{ t.list.back }}</text>
     </div>
   </div>
 </template>
@@ -37,14 +37,25 @@
 <script>
 const router = require("@system.router")
 const REGISTRY = require("../../data/faces-registry")
+const I18N = require("../../common/i18n")
 
 /* 分组阈值：条目总数 < 6 直接平铺，不渲染分组头。
    192×490 一屏约放 4 条，阈值 8 会出现「分组头比内容还多」；
    3 款时本页应与改造前视觉等价，一个多余标签都不出现。 */
 const GROUP_THRESHOLD = 6
 
-function toRow(it) {
-  return { type: "item", id: it.id, name: it.name, desc: it.desc, route: it.route }
+function toRow(it, t) {
+  const tr = t && t.faces ? t.faces[it.id] : null
+  return {
+    type: "item", id: it.id,
+    name: tr ? tr.name : it.name,
+    desc: tr ? tr.desc : it.desc,
+    route: it.route
+  }
+}
+/* 计数插值：自建 i18n 内核不依赖 Vela $t，直接替换 {n} 占位符 */
+function fmtCount(tpl, n) {
+  return String(tpl || "{n}").replace("{n}", String(n))
 }
 
 export default {
@@ -60,11 +71,14 @@ export default {
     grpCls: "",
     footCls: "",
     total: 0,
+    totalText: "",
+    t: I18N.getT("zh"),
     rows: []
   },
 
   onInit() {
     /* 先按 192 胶囊屏渲染，拿到真实尺寸后再重建 —— 绝不白屏等异步 */
+    this.loadLocale()
     this.build("pill")
     this.fitScreen()
   },
@@ -98,6 +112,7 @@ export default {
             self.bodyCls = "faces-body-c"
             self.rowCls = "faces-row-c"
             self.grpCls = "faces-grp-c"
+            self.lastShape = "pill"
             self.build("pill")
             return
           }
@@ -105,6 +120,7 @@ export default {
           self.bodyCls = "faces-body-w"
           self.rowCls = "faces-row-w"
           /* 屏形变了要重算（shapes 过滤依赖它），否则方屏会看到跑道屏表盘 */
+          self.lastShape = "rect"
           self.build("rect")
         },
         fail: function () {}
@@ -116,10 +132,12 @@ export default {
      屏形决定「能不能用」（方屏表盘跑到 192 跑道会变形，是硬故障不是口味），
      所以先排除，再按标签分组。注册表是唯一数据源，本页不再硬编码任何表盘名。 */
   build(shape) {
+    const self = this
     const list = REGISTRY.filter(function (it) {
       return !it.shapes || it.shapes.indexOf(shape) >= 0
     })
     this.total = list.length
+    this.totalText = fmtCount(this.t.list && this.t.list.total, list.length)
 
     const rows = []
     if (list.length >= GROUP_THRESHOLD) {
@@ -135,17 +153,52 @@ export default {
         byTag[tag].push(it)
       })
       order.forEach(function (tag) {
-        rows.push({ type: "head", title: tag + " · " + byTag[tag].length })
+        const tagText = (self.t.tags && self.t.tags[tag]) ? self.t.tags[tag] : tag
+        rows.push({ type: "head", title: tagText + " · " + byTag[tag].length })
         byTag[tag].forEach(function (it) {
-          rows.push(toRow(it))
+          rows.push(toRow(it, self.t))
         })
       })
     } else {
+      const self = this
       list.forEach(function (it) {
-        rows.push(toRow(it))
+        rows.push(toRow(it, self.t))
       })
     }
     this.rows = rows
+  },
+
+  /* 读语言偏好刷新整页文字。沿用首页教训：不加 destroyed 守卫，
+     回调被拦截会导致返回本页时文字不更新。
+     storage.get 是异步的，回调里必须 build 重绘，否则会短暂停在中文默认；
+     先用模块级缓存同步兜底（设置页切完语言会写入），消除首帧闪烁。 */
+  loadLocale() {
+    const self = this
+    const redraw = function (pref) {
+      self.t = I18N.forPref(pref)
+      self.build(self.lastShape || "pill")
+    }
+    const mem = I18N.getPref()
+    if (mem !== null && mem !== undefined) redraw(mem)
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evface_locale",
+        success: function (v) {
+          redraw(v || "auto")
+        },
+        fail: function () {
+          redraw("auto")
+        }
+      })
+    } catch (e) {
+      redraw("auto")
+    }
+  },
+
+  onShow() {
+    this.loadLocale()
+    this.build(this.lastShape || "pill")
   },
 
   openFace(route) {

@@ -53,6 +53,18 @@ const DICT = {
         name: '白卡指针',
         desc: '极简圆盘'
       }
+    },
+    list: {
+      title: '表盘',
+      total: '共 {n} 款',
+      back: '返回',
+      empty: '当前屏形暂无适配表盘'
+    },
+    tags: {
+      '指针': '指针',
+      '数字': '数字',
+      '信息': '信息',
+      '其他': '其他'
     }
   },
   en: {
@@ -99,6 +111,18 @@ const DICT = {
         name: 'White',
         desc: 'Minimal'
       }
+    },
+    list: {
+      title: 'Faces',
+      total: '{n} faces',
+      back: 'Back',
+      empty: 'No faces for this screen'
+    },
+    tags: {
+      '指针': 'Hands',
+      '数字': 'Digits',
+      '信息': 'Info',
+      '其他': 'Other'
     }
   },
   ja: {
@@ -145,6 +169,18 @@ const DICT = {
         name: '白カード',
         desc: '極簡'
       }
+    },
+    list: {
+      title: '文字盤',
+      total: '{n} 種類',
+      back: '戻る',
+      empty: 'この画面に対応する文字盤なし'
+    },
+    tags: {
+      '指针': '針',
+      '数字': '数字',
+      '信息': '情報',
+      '其他': 'その他'
     }
   }
 }

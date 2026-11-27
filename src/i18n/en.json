@@ -43,6 +43,18 @@
         "name": "White",
         "desc": "Minimal"
       }
+    },
+    "list": {
+      "title": "Faces",
+      "total": "{n} faces",
+      "back": "Back",
+      "empty": "No faces for this screen"
+    },
+    "tags": {
+      "指针": "Hands",
+      "数字": "Digits",
+      "信息": "Info",
+      "其他": "Other"
     }
   }
 }
