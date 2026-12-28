@@ -1,45 +1,54 @@
+<!-- 设置页（2026-12-28 改版：结构与视觉骨架对齐 Ev课程表 settings.ux）
+     .hdr 胶囊页头 → 分组卡片 .group/.group-title → 行 .row/.info-row → 页脚版本号+退出按钮。
+     功能与文案沿用表盘自有：语言 / 高级版 / 备份 / 打赏 / 版本 / 退出应用。
+     屏形适配沿用本仓 fitScreen 运行时挂 class（圆屏/方屏），不依赖媒体查询。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24；分隔符禁用 · 与 /。 -->
 <template>
   <div class="page {{ pageCls }}">
-    <div class="head {{ headCls }}">
-      <text class="title {{ titleCls }}">{{ t.settings.title }}</text>
-      <!-- 圆屏：返回挪到右上角（同 faces.ux 的实测结论），底部整条取消 -->
-      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
-    </div>
+    <scroll class="settings-scroll" scroll-y="true">
+      <div class="page-body {{ bodyCls }}">
+        <div class="hdr">
+          <div class="hdr-pill" onclick="back" style="background-color: #16213e">
+            <image class="hdr-pill-ic" src="/common/icons/icon_back.png"></image>
+            <text class="hdr-pill-t {{ titleCls }}">{{ t.settings.title }}</text>
+          </div>
+        </div>
 
-    <div class="body {{ bodyCls }}">
-      <div class="row" onclick="cycleLocale">
-        <text class="label {{ txtCls }}">{{ t.settings.language }}</text>
-        <text class="value {{ txtCls }}">{{ langLabel }}</text>
+        <!-- 个人 -->
+        <div class="group" style="background-color: #16213e">
+          <text class="group-title {{ txtCls }}">{{ t.settings.grpPerson }}</text>
+          <div class="row info-row" onclick="cycleLocale">
+            <text class="info-label {{ txtCls }}">{{ t.settings.language }}</text>
+            <text class="info-value {{ txtCls }}">{{ langLabel }}</text>
+          </div>
+        </div>
+
+        <!-- 数据 -->
+        <div class="group" style="background-color: #16213e">
+          <text class="group-title {{ txtCls }}">{{ t.settings.grpData }}</text>
+          <div class="row" onclick="goBackup">
+            <text class="row-label {{ txtCls }}">{{ t.settings.backup }}</text>
+          </div>
+        </div>
+
+        <!-- 关于 -->
+        <div class="group" style="background-color: #16213e">
+          <text class="group-title {{ txtCls }}">{{ t.settings.grpAbout }}</text>
+          <div class="row" onclick="goActivation">
+            <text class="row-label {{ txtCls }}">{{ t.settings.premium }}</text>
+          </div>
+          <div class="row" onclick="goDonate">
+            <text class="row-label {{ txtCls }}">{{ t.settings.donate }}</text>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <text class="version-text {{ txtCls }}">v{{ ver }}</text>
+          <input class="exit-app-btn" type="button" value="{{ t.settings.quit }}" onclick="quit"
+                 style="background-color: #16213e; color: #ffffff" />
+        </div>
       </div>
-
-      <div class="row" onclick="goActivation">
-        <text class="label {{ txtCls }}">{{ t.settings.premium }}</text>
-        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
-      </div>
-
-      <div class="row" onclick="goBackup">
-        <text class="label {{ txtCls }}">{{ t.settings.backup }}</text>
-        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
-      </div>
-
-      <div class="row" onclick="goDonate">
-        <text class="label {{ txtCls }}">{{ t.settings.donate }}</text>
-        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
-      </div>
-
-      <div class="row">
-        <text class="label {{ txtCls }}">{{ t.settings.version }}</text>
-        <text class="value {{ txtCls }}">{{ ver }}</text>
-      </div>
-
-      <div class="quit" onclick="quit">
-        <text class="quit-text">{{ t.settings.quit }}</text>
-      </div>
-    </div>
-
-    <div class="foot" if="{{ showFoot }}" onclick="back">
-      <text class="foot-txt">{{ t.settings.back }}</text>
-    </div>
+    </scroll>
   </div>
 </template>
 
@@ -55,13 +64,9 @@ const LOCALES = ["auto", "zh-CN", "en", "ja-JP"]
 export default {
   data: {
     pageCls: "",
-    headCls: "",
-    titleCls: "",
-    backCls: "",
-    txtCls: "",
     bodyCls: "",
-    showBack: false,
-    showFoot: true,
+    titleCls: "",
+    txtCls: "",
     t: I18N.getT("zh"),
     pref: "auto",
     lang: "zh",
@@ -78,7 +83,6 @@ export default {
   },
 
   onShow() {
-    /* 语言可能在别处被改（未来设置项增多），返回时重读，避免停留在旧文案 */
     this.loadLocale()
   },
 
@@ -87,8 +91,7 @@ export default {
   },
 
   /* ── 屏形探针（与 faces.ux / index.ux 同款）──
-     媒体查询在 Vela 上恒真，只能运行时读 screenWidth 挂 class。
-     w<300 胶囊屏零回归；300~399 方屏；≥400 圆屏（466×466 可用区是圆不是矩形）。 */
+     w<300 胶囊屏；300~399 方屏；≥400 圆屏（466×466 可用区是圆不是矩形）。 */
   fitScreen() {
     const self = this
     try {
@@ -99,17 +102,11 @@ export default {
           const w = d && d.screenWidth ? d.screenWidth : 0
           if (w >= 400) {
             self.pageCls = "page-c"
-            self.headCls = "head-c"
-            self.titleCls = "title-c"
-            self.backCls = "back-c"
-            self.txtCls = "txt-c"
             self.bodyCls = "body-c"
-            self.showBack = true
-            self.showFoot = false
+            self.txtCls = "txt-c"
             return
           }
           if (w >= 300) {
-            self.headCls = "head-w"
             self.bodyCls = "body-w"
           }
         },
@@ -118,8 +115,6 @@ export default {
     } catch (e) {}
   },
 
-  /* 读偏好 → 同时定界面词表与语言行标签。
-     auto 时 resolveLang 会读系统语言；系统语言取不到则兜底中文。 */
   loadLocale() {
     const self = this
     try {
@@ -151,8 +146,7 @@ export default {
   },
 
   /* 语言循环：auto → 中文 → EN → 日本語 → auto。
-     ⚠️ 落盘顺序很关键（ev倒数日 1.1.0 的坑）：先 storage.set，成功回调里才更新界面。
-     若先改文案再写盘，写盘失败时界面显示「已切换」但其它页读到旧值，用户会以为功能坏了。 */
+     落盘成功回调里才更新界面（避免写盘失败时「假切换」）。 */
   cycleLocale() {
     const self = this
     const i = LOCALES.indexOf(this.pref)
@@ -169,9 +163,7 @@ export default {
       success: function () {
         if (!self.destroyed) self.applyPref(next)
       },
-      fail: function () {
-        /* 写盘失败：保持当前显示，不制造「假切换」 */
-      }
+      fail: function () {}
     })
   },
 
@@ -179,7 +171,7 @@ export default {
     try {
       const app = require("@system.app")
       const info = app.getInfo()
-      if (info && info.versionName) this.ver = "v" + info.versionName
+      if (info && info.versionName) this.ver = info.versionName
     } catch (e) {}
   },
 
@@ -207,9 +199,7 @@ export default {
       try {
         app[methods[i]]()
         return
-      } catch (e) {
-        /* 该入口本运行时不可用，继续下一个 */
-      }
+      } catch (e) {}
     }
   },
 
@@ -220,148 +210,136 @@ export default {
 </script>
 
 <style>
-/* ev-six 六位开发准则：字号只有四档 44/30/28/24；禁 `·` `/` 分隔符；
-   禁内容区箭头；可点性与层次靠底色，不靠符号。
-   横向内缩一律交给子元素 margin —— Vela 是 content-box，width:100% 再叠 padding 会撑出屏幕。 */
+@import '../../common/header.css';
+
+/* 与 Ev课程表 settings.ux 同一骨架与尺寸预算（192px 宽：页面 padding 12，卡片内 8）。 */
 .page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: 100%;
-  display: flex;
   flex-direction: column;
   background-color: #1a1a2e;
+  box-sizing: border-box;
 }
 
-.head {
-  width: 100%;
-  height: 40px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin: 48px 0 12px 0;
-  flex-shrink: 0;
-}
-
-.head-w {
-  margin-top: 20px;
-}
-
-.title {
-  color: #ffffff;
-  font-size: 30px;
-  font-weight: bold;
-  line-height: 40px;
-  margin-left: 16px;
-  flex-shrink: 0;
-}
-
-.head-back {
-  color: #7f8fa6;
-  font-size: 24px;
-  line-height: 40px;
-  margin-right: 16px;
-  flex-shrink: 0;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
+.settings-scroll {
   flex: 1;
-  margin-left: 12px;
-  margin-right: 12px;
-}
-
-.row {
+  flex-direction: column;
   width: 100%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 60px;
-  border-bottom-width: 1px;
-  border-bottom-color: #2a2a45;
+  box-sizing: border-box;
 }
 
-.label {
-  color: #9a9ab0;
-  font-size: 24px;
-  lines: 1;
-}
-
-.value {
-  color: #ffffff;
-  font-size: 24px;
-  lines: 1;
-  margin-right: 12px;
-}
-
-.quit {
+.page-body {
+  flex-direction: column;
   width: 100%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
+  padding: 8px 12px 12px 12px;
+  box-sizing: border-box;
+}
+
+/* ---- 分组卡片 ---- */
+.group {
+  flex-direction: column;
+  width: 100%;
   border-radius: 14px;
-  background-color: #3a1f2e;
-  margin-top: 20px;
-  flex-shrink: 0;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
 }
 
-.quit-text {
-  color: #ff8fa3;
+.group-title {
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
-}
-
-.foot {
-  width: 100%;
-  height: 62px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  background-color: #101010;
+  padding-left: 2px;
+  margin-bottom: 2px;
   flex-shrink: 0;
+  color: #9a9ab0;
 }
 
-.foot-txt {
-  color: #d0d0d0;
+.row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 4px 0;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+
+.row-label {
+  font-size: 28px;
+  line-height: 38px;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+/* 信息行竖排：标签 24px 灰在上 / 值 28px 粗体在下（与课程表一致） */
+.info-row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.info-label {
   font-size: 24px;
+  line-height: 34px;
+  flex-shrink: 0;
+  color: #9a9ab0;
+}
+
+.info-value {
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: bold;
+  width: 100%;
+  lines: 2;
+  color: #ffffff;
+}
+
+/* ---- 页脚 ---- */
+.settings-footer {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.version-text {
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  width: 100%;
+  padding: 2px 0 10px 0;
+  color: #7f8fa6;
+}
+
+.exit-app-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
+  font-size: 28px;
+  text-align: center;
+  border-width: 0;
+  line-height: 46px;
+}
+
+/* ── 方屏（336×480）── */
+.body-w {
+  padding: 0px 20px 16px 20px;
 }
 
 /* ── 圆屏（S4 466×466）──
-   可用区是圆不是矩形；标题在 y≈45 处若靠左会被圆弧切掉，故顶距抬到 76、
-   左右内距收到 83（该处圆内半宽 ≈161）。与 faces.ux 的 .faces-head-c 同口径。 */
+   可用区是圆不是矩形；顶部收窄，顶距保持 56。 */
 .page-c {
-  justify-content: flex-start;
-}
-
-.head-c {
-  flex-direction: row;
-  align-items: flex-start;
-  margin-top: 76px;
-  margin-left: 83px;
-  margin-right: 83px;
-}
-
-.title-c {
-  font-size: 26px;
-  line-height: 32px;
-}
-
-.back-c {
-  font-size: 24px;
-  line-height: 32px;
+  background-color: #12122a;
 }
 
 .body-c {
-  margin-left: 94px;
-  margin-right: 94px;
+  padding: 56px 40px 32px 40px;
 }
 
-/* 圆屏文字居中（同 faces-txt-c） */
 .txt-c {
   text-align: center;
 }

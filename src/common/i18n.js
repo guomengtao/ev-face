@@ -19,7 +19,10 @@ const DICT = {
       premium: '高级版',
       open: '打开',
       backup: '备份',
-      donate: '打赏'
+      donate: '打赏',
+      grpPerson: '个人',
+      grpData: '数据',
+      grpAbout: '关于'
     },
     home: {
       title: 'Ev表盘',
@@ -102,6 +105,12 @@ const DICT = {
       green: '翡翠绿',
       amber: '琥珀金',
       saved: '已保存'
+    },
+    activation: {
+      title: '高级版',
+      statusHint: '当前：标准版',
+      buyTitle: '购买兑换码',
+      buySub: '手机扫码付'
     }
   },
   en: {
@@ -114,7 +123,10 @@ const DICT = {
       premium: 'Pro',
       open: 'On',
       backup: 'Backup',
-      donate: 'Donate'
+      donate: 'Donate',
+      grpPerson: 'Personal',
+      grpData: 'Data',
+      grpAbout: 'About'
     },
     home: {
       title: 'Ev表盘',
@@ -197,6 +209,12 @@ const DICT = {
       green: 'Emerald',
       amber: 'Amber',
       saved: 'Saved'
+    },
+    activation: {
+      title: 'Premium',
+      statusHint: 'Current: Standard',
+      buyTitle: 'Buy Code',
+      buySub: 'Scan to pay'
     }
   },
   ja: {
@@ -209,7 +227,10 @@ const DICT = {
       premium: '有料版',
       open: '開く',
       backup: '保管',
-      donate: '支援'
+      donate: '支援',
+      grpPerson: '個人',
+      grpData: 'データ',
+      grpAbout: '情報'
     },
     home: {
       title: 'Ev表盘',
@@ -292,6 +313,12 @@ const DICT = {
       green: 'エメラルド',
       amber: 'アンバー',
       saved: '保存済み'
+    },
+    activation: {
+      title: 'プレミアム',
+      statusHint: '現在：標準版',
+      buyTitle: 'コード購入',
+      buySub: 'スマホで支払う'
     }
   }
 }

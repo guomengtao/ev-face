@@ -1,25 +1,24 @@
-<!-- Ev表盘 高级版购买页（2026-12-28）
+<!-- Ev表盘 高级版页（2026-12-28 改版：页面结构与视觉骨架对齐 Ev课程表 activation.ux）
      入口：设置页「高级版」行。
-     二维码指向本产品专属爱发电商品（产品ID 04），短直链利手环小屏扫码；
-     订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 04 识别，与其它产品互不串号。
+     布局：.hdr 胶囊页头 → 状态提示 → 路径卡（主推购买）；表盘无本地兑换码/扫码激活通道，
+     路径卡如实只保留「购买兑换码」一条。购买二维码拆到 pages/activation/purchase/purchase.ux。
      字号只走 ev-six 四档：44 / 30 / 28 / 24；分隔符禁用 · 与 /。 -->
 <template>
   <div class="page {{ pageCls }}">
-    <div class="head {{ headCls }}">
-      <text class="title {{ titleCls }}">{{ t.purchase.title }}</text>
-      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
-    </div>
-
-    <div class="body {{ bodyCls }}">
-      <text class="hint {{ txtCls }}">{{ t.purchase.hint }}</text>
-      <div class="qr-box" style="background-color: #ffffff">
-        <qrcode class="qr" value="{{ purchaseUrl }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+    <div class="hdr">
+      <div class="hdr-pill" onclick="back" style="background-color: #16213e">
+        <image class="hdr-pill-ic" src="/common/icons/icon_back.png"></image>
+        <text class="hdr-pill-t {{ titleCls }}">{{ t.activation.title }}</text>
       </div>
-      <text class="tip {{ txtCls }}">{{ t.purchase.tip }}</text>
     </div>
 
-    <div class="foot" if="{{ showFoot }}" onclick="back">
-      <text class="foot-txt">{{ t.settings.back }}</text>
+    <text class="status-hint {{ txtCls }}">{{ t.activation.statusHint }}</text>
+
+    <div class="path-card path-card-primary" onclick="openPurchase" style="background-color: #22305a">
+      <div class="path-head">
+        <text class="path-title {{ txtCls }}">{{ t.activation.buyTitle }}</text>
+      </div>
+      <text class="path-sub {{ txtCls }}">{{ t.activation.buySub }}</text>
     </div>
   </div>
 </template>
@@ -40,13 +39,8 @@ export default {
     productId: PRODUCT_ID,
     activationGoUrl: ACTIVATION_GO_URL,
     pageCls: "",
-    headCls: "",
     titleCls: "",
-    backCls: "",
     txtCls: "",
-    bodyCls: "",
-    showBack: false,
-    showFoot: true,
     t: I18N.getT("zh"),
     destroyed: false
   },
@@ -64,6 +58,7 @@ export default {
     this.destroyed = true
   },
 
+  /* 屏形探针：w≥400 圆屏（顶部收窄，padding 56/40）。方屏沿用默认 padding。 */
   fitScreen() {
     const self = this
     try {
@@ -74,18 +69,11 @@ export default {
           const w = d && d.screenWidth ? d.screenWidth : 0
           if (w >= 400) {
             self.pageCls = "page-c"
-            self.headCls = "head-c"
-            self.titleCls = "title-c"
-            self.backCls = "back-c"
             self.txtCls = "txt-c"
-            self.bodyCls = "body-c"
-            self.showBack = true
-            self.showFoot = false
             return
           }
           if (w >= 300) {
-            self.headCls = "head-w"
-            self.bodyCls = "body-w"
+            self.pageCls = "page-w"
           }
         },
         fail: function () {}
@@ -115,130 +103,78 @@ export default {
 
   back() {
     require("@system.router").back()
+  },
+
+  openPurchase() {
+    require("@system.router").push({ uri: "/pages/activation/purchase" })
   }
 }
 </script>
 
 <style>
+@import '../../common/header.css';
+
+/* 与 Ev课程表 activation.ux 同一结构尺寸（192px 宽：padding 12，内容宽 168）。 */
 .page {
+  flex-direction: column;
+  padding: 32px 12px 16px 12px;
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
   background-color: #1a1a2e;
+  box-sizing: border-box;
+}
+
+.page-w {
+  padding: 8px 8px 10px 8px;
 }
 
 .page-c {
+  padding: 56px 40px 32px 40px;
   background-color: #12122a;
 }
 
-.head {
+.status-hint {
+  font-size: 24px;
+  line-height: 34px;
+  margin-bottom: 10px;
+  color: #9a9ab0;
+}
+
+.path-card {
   width: 100%;
-  height: 40px;
-  display: flex;
+  flex-direction: column;
+  padding: 11px 8px;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.path-card-primary {
+  border: 1px solid transparent;
+}
+
+.path-head {
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  margin: 48px 0 12px 0;
-  flex-shrink: 0;
+  width: 100%;
 }
 
-.head-c {
-  margin: 28px 0 8px 0;
-}
-
-.head-w {
-  margin-top: 20px;
-}
-
-.title {
-  color: #ffffff;
-  font-size: 30px;
-  font-weight: bold;
-  line-height: 40px;
-  margin-left: 16px;
-  flex-shrink: 0;
-}
-
-.title-c {
-  margin: 0 16px;
-}
-
-.head-back {
-  color: #7f8fa6;
-  font-size: 24px;
-  line-height: 40px;
-  margin-right: 16px;
-  flex-shrink: 0;
-}
-
-.back-c {
-  color: #a4b0be;
-  margin-left: 16px;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.path-title {
   flex: 1;
-  margin-left: 12px;
-  margin-right: 12px;
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 38px;
+  color: #ffffff;
 }
 
-.body-w {
-  margin-left: 32px;
-  margin-right: 32px;
-}
-
-.body-c {
-  margin-left: 56px;
-  margin-right: 56px;
+.path-sub {
+  font-size: 24px;
+  line-height: 34px;
+  margin-top: 6px;
+  color: #ff8fa3;
 }
 
 .txt-c {
-  color: #dcdde1;
-}
-
-.hint {
-  font-size: 24px;
-  line-height: 34px;
   text-align: center;
-  margin-top: 12px;
-  margin-bottom: 14px;
-}
-
-.qr-box {
-  width: 152px;
-  height: 152px;
-  border-radius: 14px;
-  justify-content: center;
-  align-items: center;
-}
-
-.qr {
-  width: 140px;
-  height: 140px;
-}
-
-.tip {
-  font-size: 24px;
-  line-height: 34px;
-  text-align: center;
-  margin-top: 14px;
-}
-
-.foot {
-  width: 100%;
-  height: 44px;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.foot-txt {
-  color: #7f8fa6;
-  font-size: 24px;
-  line-height: 34px;
 }
 </style>

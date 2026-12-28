@@ -9,7 +9,10 @@
       "premium": "Pro",
       "open": "On",
       "backup": "Backup",
-      "donate": "Donate"
+      "donate": "Donate",
+      "grpPerson": "Personal",
+      "grpData": "Data",
+      "grpAbout": "About"
     },
     "home": {
       "title": "Ev表盘",
@@ -92,6 +95,12 @@
       "green": "Emerald",
       "amber": "Amber",
       "saved": "Saved"
+    },
+    "activation": {
+      "title": "Premium",
+      "statusHint": "Current: Standard",
+      "buyTitle": "Buy Code",
+      "buySub": "Scan to pay"
     }
   }
 }

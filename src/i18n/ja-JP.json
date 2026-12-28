@@ -9,7 +9,10 @@
       "premium": "有料版",
       "open": "開く",
       "backup": "保管",
-      "donate": "支援"
+      "donate": "支援",
+      "grpPerson": "個人",
+      "grpData": "データ",
+      "grpAbout": "情報"
     },
     "home": {
       "title": "Ev表盘",
@@ -92,6 +95,12 @@
       "green": "エメラルド",
       "amber": "アンバー",
       "saved": "保存済み"
+    },
+    "activation": {
+      "title": "プレミアム",
+      "statusHint": "現在：標準版",
+      "buyTitle": "コード購入",
+      "buySub": "スマホで支払う"
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.43",
-  "versionCode": 55,
+  "versionName": "1.0.45",
+  "versionCode": 57,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -47,6 +47,18 @@
       "pages/activation": {
         "component": "activation"
       },
+      "pages/activation/purchase": {
+        "component": "purchase"
+      },
+      "pages/backup-restore": {
+        "component": "backup-restore"
+      },
+      "pages/homepage-settings": {
+        "component": "homepage-settings"
+      },
+      "pages/donate": {
+        "component": "donate"
+      },
       "pages/watch-face-metal": {
         "component": "watch-face-metal"
       },
@@ -64,15 +76,6 @@
       },
       "pages/watch-face-mac": {
         "component": "watch-face-mac"
-      },
-      "pages/backup-restore": {
-        "component": "backup-restore"
-      },
-      "pages/homepage-settings": {
-        "component": "homepage-settings"
-      },
-      "pages/donate": {
-        "component": "donate"
       }
     }
   }

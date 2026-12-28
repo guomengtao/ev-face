@@ -7,7 +7,10 @@
       "quit": "退出应用",
       "back": "返回",
       "premium": "高级版",
-      "open": "打开"
+      "open": "打开",
+      "grpPerson": "个人",
+      "grpData": "数据",
+      "grpAbout": "关于"
     },
     "home": {
       "title": "Ev表盘",
@@ -62,6 +65,12 @@
       "title": "购买高级版",
       "hint": "手机扫码购买高级版",
       "tip": "付款后按私信兑换码激活"
+    },
+    "activation": {
+      "title": "高级版",
+      "statusHint": "当前：标准版",
+      "buyTitle": "购买兑换码",
+      "buySub": "手机扫码付"
     }
   }
 }
