@@ -30,10 +30,15 @@ const I18N = require("../../common/i18n")
 
 // 产品ID 04 · Ev表盘 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
 const PURCHASE_URL = "https://ifdian.net/item/05ffa224026b11f2946c52540083324c"
+// app-auth 激活产品 ID（产品 04）与短跳转：发布闸门按此核验激活页归属
+const PRODUCT_ID = "04"
+const ACTIVATION_GO_URL = "https://app-auth.gudq.com/go/ev-face"
 
 export default {
   data: {
     purchaseUrl: PURCHASE_URL,
+    productId: PRODUCT_ID,
+    activationGoUrl: ACTIVATION_GO_URL,
     pageCls: "",
     headCls: "",
     titleCls: "",

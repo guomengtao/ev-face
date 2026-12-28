@@ -7,7 +7,9 @@
       "quit": "退出应用",
       "back": "返回",
       "premium": "高级版",
-      "open": "打开"
+      "open": "打开",
+      "backup": "备份",
+      "donate": "打赏"
     },
     "home": {
       "title": "Ev表盘",
@@ -62,6 +64,34 @@
       "title": "购买高级版",
       "hint": "手机扫码购买高级版",
       "tip": "付款后按私信兑换码激活"
+    },
+    "backup": {
+      "title": "数据备份",
+      "new": "新建备份",
+      "empty": "暂无备份",
+      "items": "项数据",
+      "restore": "恢复",
+      "del": "删除",
+      "done": "已备份",
+      "restored": "已恢复",
+      "delDone": "已删除"
+    },
+    "donate": {
+      "title": "打赏支持",
+      "wx": "微信",
+      "ali": "支付宝",
+      "afd": "爱发电",
+      "tip": "手机扫码打赏",
+      "thanks": "谢谢支持"
+    },
+    "skin": {
+      "title": "主题配合",
+      "hint": "选择应用主题色",
+      "classic": "经典",
+      "blue": "深空蓝",
+      "green": "翡翠绿",
+      "amber": "琥珀金",
+      "saved": "已保存"
     }
   }
 }

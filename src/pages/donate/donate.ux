@@ -1,0 +1,241 @@
+<template>
+  <div class="page {{ pageCls }}">
+    <div class="head {{ headCls }}">
+      <text class="title {{ titleCls }}">{{ t.donate.title }}</text>
+      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
+    </div>
+
+    <scroll class="body {{ bodyCls }}" scroll-y="true">
+      <div for="{{ platforms }}" class="card">
+        <text class="nm {{ txtCls }}" style="color: {{ $item.color }}">{{ $item.name }}</text>
+        <div class="qr-box">
+          <qrcode class="qr" value="{{ $item.url }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+        </div>
+      </div>
+      <text class="tip {{ txtCls }}">{{ t.donate.tip }}</text>
+      <text class="tip {{ txtCls }}">{{ t.donate.thanks }}</text>
+    </scroll>
+    <div class="foot" if="{{ showFoot }}" onclick="back">
+      <text class="foot-txt">{{ t.settings.back }}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+/* 系统模块一律页内 require：本仓实测顶部 import 与 require 并存会让绑定取不到、静默抛错。 */
+const I18N = require("../../common/i18n")
+
+/* 打赏渠道（与 Ev课程表 / Ev工具箱同口径）；alipay / ifdian 为渠道地址，勿改格式。 */
+const WECHAT_URL = "wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEnozT2BURX_JRy"
+const ALIPAY_URL = "https://qr.alipay.com/fkx11582syvbdeymczggr3c"
+const AFDIAN_URL = "https://ifdian.net/a/peipeijin/plan"
+
+function build(t) {
+  return [
+    { name: t.donate.wx, color: "#07C160", url: WECHAT_URL },
+    { name: t.donate.ali, color: "#1677FF", url: ALIPAY_URL },
+    { name: t.donate.afd, color: "#FF6B35", url: AFDIAN_URL }
+  ]
+}
+
+export default {
+  data: {
+    pageCls: "",
+    headCls: "",
+    titleCls: "",
+    backCls: "",
+    txtCls: "",
+    bodyCls: "",
+    showBack: false,
+    showFoot: true,
+    t: I18N.getT("zh"),
+    platforms: build(I18N.getT("zh")),
+    destroyed: false
+  },
+  onInit() {
+    this.loadLocale()
+    this.fitScreen()
+  },
+  onShow() {
+    this.loadLocale()
+  },
+  onDestroy() {
+    this.destroyed = true
+  },
+  fitScreen() {
+    const self = this
+    try {
+      const dev = require("@system.device")
+      dev.getInfo({
+        success: function (d) {
+          if (self.destroyed) return
+          const w = d && d.screenWidth ? d.screenWidth : 0
+          if (w >= 400) {
+            self.pageCls = "page-c"
+            self.headCls = "head-c"
+            self.titleCls = "title-c"
+            self.backCls = "back-c"
+            self.txtCls = "txt-c"
+            self.bodyCls = "body-c"
+            self.showBack = true
+            self.showFoot = false
+            return
+          }
+          if (w >= 300) {
+            self.headCls = "head-w"
+            self.bodyCls = "body-w"
+          }
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+  loadLocale() {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evface_locale",
+        success: function (v) {
+          if (self.destroyed) return
+          self.applyPref(v || "auto")
+        },
+        fail: function () {
+          if (self.destroyed) return
+          self.applyPref("auto")
+        }
+      })
+    } catch (e) {
+      this.applyPref("auto")
+    }
+  },
+  applyPref(pref) {
+    const clean = pref === "zh-CN" || pref === "en" || pref === "ja-JP" ? pref : "auto"
+    I18N.setPref(clean)
+    this.t = I18N.forPref(clean)
+    this.platforms = build(this.t)
+  },
+  back() {
+    require("@system.router").back()
+  }
+}
+</script>
+<style>
+
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a2e;
+}
+.head {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 48px 0 12px 0;
+  flex-shrink: 0;
+}
+.head-w {
+  margin-top: 20px;
+}
+.title {
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 40px;
+  margin-left: 16px;
+  flex-shrink: 0;
+}
+.head-back {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 40px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.foot {
+  width: 100%;
+  height: 62px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: #101010;
+  flex-shrink: 0;
+}
+.foot-txt {
+  color: #d0d0d0;
+  font-size: 24px;
+}
+.page-c {
+  justify-content: flex-start;
+}
+.head-c {
+  flex-direction: row;
+  align-items: flex-start;
+  margin-top: 76px;
+  margin-left: 83px;
+  margin-right: 83px;
+}
+.title-c {
+  font-size: 26px;
+  line-height: 32px;
+}
+.back-c {
+  font-size: 24px;
+  line-height: 32px;
+}
+.body-c {
+  margin-left: 94px;
+  margin-right: 94px;
+}
+.txt-c {
+  text-align: center;
+}
+
+.card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.nm {
+  font-size: 28px;
+  line-height: 32px;
+  lines: 1;
+  margin-bottom: 2px;
+}
+.qr-box {
+  width: 104px;
+  height: 104px;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+.qr {
+  width: 96px;
+  height: 96px;
+}
+.tip {
+  color: #9a9ab0;
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+  margin-bottom: 2px;
+}
+</style>

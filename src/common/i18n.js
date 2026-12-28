@@ -17,12 +17,9 @@ const DICT = {
       quit: '退出应用',
       back: '返回',
       premium: '高级版',
-      open: '打开'
-    },
-    purchase: {
-      title: '购买高级版',
-      hint: '手机扫码购买高级版',
-      tip: '付款后按私信兑换码激活'
+      open: '打开',
+      backup: '备份',
+      donate: '打赏'
     },
     home: {
       title: 'Ev表盘',
@@ -72,6 +69,39 @@ const DICT = {
       '数字': '数字',
       '信息': '信息',
       '其他': '其他'
+    },
+    purchase: {
+      title: '购买高级版',
+      hint: '手机扫码购买高级版',
+      tip: '付款后按私信兑换码激活'
+    },
+    backup: {
+      title: '数据备份',
+      new: '新建备份',
+      empty: '暂无备份',
+      items: '项数据',
+      restore: '恢复',
+      del: '删除',
+      done: '已备份',
+      restored: '已恢复',
+      delDone: '已删除'
+    },
+    donate: {
+      title: '打赏支持',
+      wx: '微信',
+      ali: '支付宝',
+      afd: '爱发电',
+      tip: '手机扫码打赏',
+      thanks: '谢谢支持'
+    },
+    skin: {
+      title: '主题配合',
+      hint: '选择应用主题色',
+      classic: '经典',
+      blue: '深空蓝',
+      green: '翡翠绿',
+      amber: '琥珀金',
+      saved: '已保存'
     }
   },
   en: {
@@ -82,12 +112,9 @@ const DICT = {
       quit: 'Quit',
       back: 'Back',
       premium: 'Pro',
-      open: 'On'
-    },
-    purchase: {
-      title: 'Get Pro',
-      hint: 'Scan to buy Pro',
-      tip: 'Redeem code by DM'
+      open: 'On',
+      backup: 'Backup',
+      donate: 'Donate'
     },
     home: {
       title: 'Ev表盘',
@@ -137,6 +164,39 @@ const DICT = {
       '数字': 'Digits',
       '信息': 'Info',
       '其他': 'Other'
+    },
+    purchase: {
+      title: 'Get Pro',
+      hint: 'Scan to buy Pro',
+      tip: 'Redeem code by DM'
+    },
+    backup: {
+      title: 'Backup',
+      new: 'New backup',
+      empty: 'No backups',
+      items: ' items',
+      restore: 'Restore',
+      del: 'Delete',
+      done: 'Saved',
+      restored: 'Restored',
+      delDone: 'Deleted'
+    },
+    donate: {
+      title: 'Donate',
+      wx: 'WeChat',
+      ali: 'Alipay',
+      afd: 'Afdian',
+      tip: 'Scan to donate',
+      thanks: 'Thank you'
+    },
+    skin: {
+      title: 'Theme',
+      hint: 'Pick accent theme',
+      classic: 'Classic',
+      blue: 'Deep blue',
+      green: 'Emerald',
+      amber: 'Amber',
+      saved: 'Saved'
     }
   },
   ja: {
@@ -147,12 +207,9 @@ const DICT = {
       quit: '終了',
       back: '戻る',
       premium: '有料版',
-      open: '開く'
-    },
-    purchase: {
-      title: '有料版購入',
-      hint: 'QRで有料版を購入',
-      tip: 'DMのコードで有効化'
+      open: '開く',
+      backup: '保管',
+      donate: '支援'
     },
     home: {
       title: 'Ev表盘',
@@ -202,6 +259,39 @@ const DICT = {
       '数字': '数字',
       '信息': '情報',
       '其他': 'その他'
+    },
+    purchase: {
+      title: '有料版購入',
+      hint: 'QRで有料版を購入',
+      tip: 'DMのコードで有効化'
+    },
+    backup: {
+      title: 'データ保管',
+      new: '新規保管',
+      empty: '保管なし',
+      items: '件',
+      restore: '復元',
+      del: '削除',
+      done: '保管済み',
+      restored: '復元済み',
+      delDone: '削除済み'
+    },
+    donate: {
+      title: '支援',
+      wx: 'WeChat',
+      ali: 'Alipay',
+      afd: 'Afdian',
+      tip: 'QRで支援',
+      thanks: 'ありがとう'
+    },
+    skin: {
+      title: 'テーマ',
+      hint: 'テーマ色を選択',
+      classic: 'クラシック',
+      blue: 'ディープブルー',
+      green: 'エメラルド',
+      amber: 'アンバー',
+      saved: '保存済み'
     }
   }
 }

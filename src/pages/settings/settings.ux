@@ -17,6 +17,16 @@
         <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
       </div>
 
+      <div class="row" onclick="goBackup">
+        <text class="label {{ txtCls }}">{{ t.settings.backup }}</text>
+        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
+      </div>
+
+      <div class="row" onclick="goDonate">
+        <text class="label {{ txtCls }}">{{ t.settings.donate }}</text>
+        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
+      </div>
+
       <div class="row">
         <text class="label {{ txtCls }}">{{ t.settings.version }}</text>
         <text class="value {{ txtCls }}">{{ ver }}</text>
@@ -175,6 +185,12 @@ export default {
 
   goActivation() {
     require("@system.router").push({ uri: "/pages/activation" })
+  },
+  goBackup() {
+    require("@system.router").push({ uri: "/pages/backup-restore" })
+  },
+  goDonate() {
+    require("@system.router").push({ uri: "/pages/donate" })
   },
 
   quit() {

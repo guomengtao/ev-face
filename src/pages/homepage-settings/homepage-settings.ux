@@ -1,0 +1,270 @@
+<template>
+  <div class="page {{ pageCls }}">
+    <div class="head {{ headCls }}">
+      <text class="title {{ titleCls }}">{{ t.skin.title }}</text>
+      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
+    </div>
+
+    <scroll class="body {{ bodyCls }}" scroll-y="true">
+      <text class="hint {{ txtCls }}">{{ t.skin.hint }}</text>
+      <text class="msg {{ txtCls }}" if="{{ msg }}">{{ msg }}</text>
+      <div for="{{ (idx, item) in themes }}" class="row" onclick="pick(item.key)">
+        <text class="label {{ txtCls }}">{{ item.name }}</text>
+        <text class="value {{ txtCls }}" if="{{ item.key === cur }}">{{ curMark }}</text>
+      </div>
+    </scroll>
+    <div class="foot" if="{{ showFoot }}" onclick="back">
+      <text class="foot-txt">{{ t.settings.back }}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+/* 主题配合页：高级版解锁后可选应用主题色（落 evface_theme），与备份页同口径。 */
+const I18N = require("../../common/i18n")
+
+const THEME_KEY = "evface_theme"
+const KEYS = ["classic", "blue", "green", "amber"]
+
+function build(t) {
+  const out = []
+  for (let i = 0; i < KEYS.length; i++) {
+    out.push({ key: KEYS[i], name: t.skin[KEYS[i]] })
+  }
+  return out
+}
+
+export default {
+  data: {
+    pageCls: "",
+    headCls: "",
+    titleCls: "",
+    backCls: "",
+    txtCls: "",
+    bodyCls: "",
+    showBack: false,
+    showFoot: true,
+    t: I18N.getT("zh"),
+    themes: build(I18N.getT("zh")),
+    cur: "classic",
+    curMark: "",
+    msg: "",
+    destroyed: false
+  },
+  onInit() {
+    this.loadLocale()
+    this.fitScreen()
+    this.readCur()
+  },
+  onShow() {
+    this.readCur()
+  },
+  onDestroy() {
+    this.destroyed = true
+  },
+  fitScreen() {
+    const self = this
+    try {
+      const dev = require("@system.device")
+      dev.getInfo({
+        success: function (d) {
+          if (self.destroyed) return
+          const w = d && d.screenWidth ? d.screenWidth : 0
+          if (w >= 400) {
+            self.pageCls = "page-c"
+            self.headCls = "head-c"
+            self.titleCls = "title-c"
+            self.backCls = "back-c"
+            self.txtCls = "txt-c"
+            self.bodyCls = "body-c"
+            self.showBack = true
+            self.showFoot = false
+            return
+          }
+          if (w >= 300) {
+            self.headCls = "head-w"
+            self.bodyCls = "body-w"
+          }
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+  loadLocale() {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evface_locale",
+        success: function (v) {
+          if (self.destroyed) return
+          self.applyPref(v || "auto")
+        },
+        fail: function () {
+          if (self.destroyed) return
+          self.applyPref("auto")
+        }
+      })
+    } catch (e) {
+      this.applyPref("auto")
+    }
+  },
+  applyPref(pref) {
+    const clean = pref === "zh-CN" || pref === "en" || pref === "ja-JP" ? pref : "auto"
+    I18N.setPref(clean)
+    this.t = I18N.forPref(clean)
+    this.themes = build(this.t)
+  },
+  readCur() {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: THEME_KEY,
+        success: function (v) {
+          if (self.destroyed) return
+          if (v && KEYS.indexOf(v) >= 0) self.cur = v
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+  pick(key) {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.set({
+        key: THEME_KEY,
+        value: key,
+        success: function () {
+          if (self.destroyed) return
+          self.cur = key
+          self.msg = self.t.skin.saved
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+  back() {
+    require("@system.router").back()
+  }
+}
+</script>
+<style>
+
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a2e;
+}
+.head {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 48px 0 12px 0;
+  flex-shrink: 0;
+}
+.head-w {
+  margin-top: 20px;
+}
+.title {
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 40px;
+  margin-left: 16px;
+  flex-shrink: 0;
+}
+.head-back {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 40px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.foot {
+  width: 100%;
+  height: 62px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: #101010;
+  flex-shrink: 0;
+}
+.foot-txt {
+  color: #d0d0d0;
+  font-size: 24px;
+}
+.page-c {
+  justify-content: flex-start;
+}
+.head-c {
+  flex-direction: row;
+  align-items: flex-start;
+  margin-top: 76px;
+  margin-left: 83px;
+  margin-right: 83px;
+}
+.title-c {
+  font-size: 26px;
+  line-height: 32px;
+}
+.back-c {
+  font-size: 24px;
+  line-height: 32px;
+}
+.body-c {
+  margin-left: 94px;
+  margin-right: 94px;
+}
+.txt-c {
+  text-align: center;
+}
+
+.hint {
+  color: #9a9ab0;
+  font-size: 24px;
+  line-height: 30px;
+  margin-bottom: 6px;
+}
+.msg {
+  color: #4ade80;
+  font-size: 24px;
+  line-height: 30px;
+  margin-bottom: 4px;
+}
+.row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-bottom-width: 1px;
+  border-bottom-color: #2a2a45;
+}
+.label {
+  color: #ffffff;
+  font-size: 24px;
+  lines: 1;
+}
+.value {
+  color: #4ade80;
+  font-size: 24px;
+  lines: 1;
+  margin-right: 8px;
+}
+</style>

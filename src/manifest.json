@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.41",
-  "versionCode": 53,
+  "versionName": "1.0.43",
+  "versionCode": 55,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -64,6 +64,15 @@
       },
       "pages/watch-face-mac": {
         "component": "watch-face-mac"
+      },
+      "pages/backup-restore": {
+        "component": "backup-restore"
+      },
+      "pages/homepage-settings": {
+        "component": "homepage-settings"
+      },
+      "pages/donate": {
+        "component": "donate"
       }
     }
   }

@@ -7,7 +7,9 @@
       "quit": "Quit",
       "back": "Back",
       "premium": "Pro",
-      "open": "On"
+      "open": "On",
+      "backup": "Backup",
+      "donate": "Donate"
     },
     "home": {
       "title": "Ev表盘",
@@ -62,6 +64,34 @@
       "title": "Get Pro",
       "hint": "Scan to buy Pro",
       "tip": "Redeem code by DM"
+    },
+    "backup": {
+      "title": "Backup",
+      "new": "New backup",
+      "empty": "No backups",
+      "items": " items",
+      "restore": "Restore",
+      "del": "Delete",
+      "done": "Saved",
+      "restored": "Restored",
+      "delDone": "Deleted"
+    },
+    "donate": {
+      "title": "Donate",
+      "wx": "WeChat",
+      "ali": "Alipay",
+      "afd": "Afdian",
+      "tip": "Scan to donate",
+      "thanks": "Thank you"
+    },
+    "skin": {
+      "title": "Theme",
+      "hint": "Pick accent theme",
+      "classic": "Classic",
+      "blue": "Deep blue",
+      "green": "Emerald",
+      "amber": "Amber",
+      "saved": "Saved"
     }
   }
 }
