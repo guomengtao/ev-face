@@ -12,6 +12,11 @@
         <text class="value {{ txtCls }}">{{ langLabel }}</text>
       </div>
 
+      <div class="row" onclick="goActivation">
+        <text class="label {{ txtCls }}">{{ t.settings.premium }}</text>
+        <text class="value {{ txtCls }}">{{ t.settings.open }}</text>
+      </div>
+
       <div class="row">
         <text class="label {{ txtCls }}">{{ t.settings.version }}</text>
         <text class="value {{ txtCls }}">{{ ver }}</text>
@@ -166,6 +171,10 @@ export default {
       const info = app.getInfo()
       if (info && info.versionName) this.ver = "v" + info.versionName
     } catch (e) {}
+  },
+
+  goActivation() {
+    require("@system.router").push({ uri: "/pages/activation" })
   },
 
   quit() {

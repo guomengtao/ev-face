@@ -1,0 +1,239 @@
+<!-- Ev表盘 高级版购买页（2026-12-28）
+     入口：设置页「高级版」行。
+     二维码指向本产品专属爱发电商品（产品ID 04），短直链利手环小屏扫码；
+     订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 04 识别，与其它产品互不串号。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24；分隔符禁用 · 与 /。 -->
+<template>
+  <div class="page {{ pageCls }}">
+    <div class="head {{ headCls }}">
+      <text class="title {{ titleCls }}">{{ t.purchase.title }}</text>
+      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
+    </div>
+
+    <div class="body {{ bodyCls }}">
+      <text class="hint {{ txtCls }}">{{ t.purchase.hint }}</text>
+      <div class="qr-box" style="background-color: #ffffff">
+        <qrcode class="qr" value="{{ purchaseUrl }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+      </div>
+      <text class="tip {{ txtCls }}">{{ t.purchase.tip }}</text>
+    </div>
+
+    <div class="foot" if="{{ showFoot }}" onclick="back">
+      <text class="foot-txt">{{ t.settings.back }}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+/* 系统模块一律页内 require：本仓实测顶部 import 与 require 并存会让绑定取不到、静默抛错。 */
+const I18N = require("../../common/i18n")
+
+// 产品ID 04 · Ev表盘 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
+const PURCHASE_URL = "https://ifdian.net/item/05ffa224026b11f2946c52540083324c"
+
+export default {
+  data: {
+    purchaseUrl: PURCHASE_URL,
+    pageCls: "",
+    headCls: "",
+    titleCls: "",
+    backCls: "",
+    txtCls: "",
+    bodyCls: "",
+    showBack: false,
+    showFoot: true,
+    t: I18N.getT("zh"),
+    destroyed: false
+  },
+
+  onInit() {
+    this.applyLang()
+    this.fitScreen()
+  },
+
+  onShow() {
+    this.applyLang()
+  },
+
+  onDestroy() {
+    this.destroyed = true
+  },
+
+  fitScreen() {
+    const self = this
+    try {
+      const dev = require("@system.device")
+      dev.getInfo({
+        success: function (d) {
+          if (self.destroyed) return
+          const w = d && d.screenWidth ? d.screenWidth : 0
+          if (w >= 400) {
+            self.pageCls = "page-c"
+            self.headCls = "head-c"
+            self.titleCls = "title-c"
+            self.backCls = "back-c"
+            self.txtCls = "txt-c"
+            self.bodyCls = "body-c"
+            self.showBack = true
+            self.showFoot = false
+            return
+          }
+          if (w >= 300) {
+            self.headCls = "head-w"
+            self.bodyCls = "body-w"
+          }
+        },
+        fail: function () {}
+      })
+    } catch (e) {}
+  },
+
+  applyLang() {
+    const self = this
+    try {
+      const storage = require("@system.storage")
+      storage.get({
+        key: "evface_locale",
+        success: function (v) {
+          if (self.destroyed) return
+          self.t = I18N.forPref(v || "auto")
+        },
+        fail: function () {
+          if (self.destroyed) return
+          self.t = I18N.getT("zh")
+        }
+      })
+    } catch (e) {
+      this.t = I18N.getT("zh")
+    }
+  },
+
+  back() {
+    require("@system.router").back()
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a1a2e;
+}
+
+.page-c {
+  background-color: #12122a;
+}
+
+.head {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin: 48px 0 12px 0;
+  flex-shrink: 0;
+}
+
+.head-c {
+  margin: 28px 0 8px 0;
+}
+
+.head-w {
+  margin-top: 20px;
+}
+
+.title {
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 40px;
+  margin-left: 16px;
+  flex-shrink: 0;
+}
+
+.title-c {
+  margin: 0 16px;
+}
+
+.head-back {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 40px;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.back-c {
+  color: #a4b0be;
+  margin-left: 16px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.body-w {
+  margin-left: 32px;
+  margin-right: 32px;
+}
+
+.body-c {
+  margin-left: 56px;
+  margin-right: 56px;
+}
+
+.txt-c {
+  color: #dcdde1;
+}
+
+.hint {
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+
+.qr-box {
+  width: 152px;
+  height: 152px;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr {
+  width: 140px;
+  height: 140px;
+}
+
+.tip {
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  margin-top: 14px;
+}
+
+.foot {
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.foot-txt {
+  color: #7f8fa6;
+  font-size: 24px;
+  line-height: 34px;
+}
+</style>

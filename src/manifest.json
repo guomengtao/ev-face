@@ -44,6 +44,9 @@
       "pages/settings": {
         "component": "settings"
       },
+      "pages/activation": {
+        "component": "activation"
+      },
       "pages/watch-face-metal": {
         "component": "watch-face-metal"
       },

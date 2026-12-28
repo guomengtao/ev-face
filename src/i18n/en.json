@@ -5,7 +5,9 @@
       "language": "Lang",
       "version": "Ver",
       "quit": "Quit",
-      "back": "Back"
+      "back": "Back",
+      "premium": "Pro",
+      "open": "On"
     },
     "home": {
       "title": "Ev表盘",
@@ -55,6 +57,11 @@
       "数字": "Digits",
       "信息": "Info",
       "其他": "Other"
+    },
+    "purchase": {
+      "title": "Get Pro",
+      "hint": "Scan to buy Pro",
+      "tip": "Redeem code by DM"
     }
   }
 }

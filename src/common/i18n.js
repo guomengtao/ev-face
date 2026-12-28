@@ -15,7 +15,14 @@ const DICT = {
       language: '语言',
       version: '版本',
       quit: '退出应用',
-      back: '返回'
+      back: '返回',
+      premium: '高级版',
+      open: '打开'
+    },
+    purchase: {
+      title: '购买高级版',
+      hint: '手机扫码购买高级版',
+      tip: '付款后按私信兑换码激活'
     },
     home: {
       title: 'Ev表盘',
@@ -73,7 +80,14 @@ const DICT = {
       language: 'Lang',
       version: 'Ver',
       quit: 'Quit',
-      back: 'Back'
+      back: 'Back',
+      premium: 'Pro',
+      open: 'On'
+    },
+    purchase: {
+      title: 'Get Pro',
+      hint: 'Scan to buy Pro',
+      tip: 'Redeem code by DM'
     },
     home: {
       title: 'Ev表盘',
@@ -131,7 +145,14 @@ const DICT = {
       language: '言語',
       version: '版',
       quit: '終了',
-      back: '戻る'
+      back: '戻る',
+      premium: '有料版',
+      open: '開く'
+    },
+    purchase: {
+      title: '有料版購入',
+      hint: 'QRで有料版を購入',
+      tip: 'DMのコードで有効化'
     },
     home: {
       title: 'Ev表盘',
