@@ -1,1 +1,1 @@
-module.exports = { versionName: "1.0.48", versionCode: 60, channel: "" }
+module.exports = { versionName: "1.0.49", versionCode: 61, channel: "" }
