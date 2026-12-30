@@ -83,6 +83,27 @@
       "pages/activation/activation-info": {
         "component": "activation-info"
       },
+      "pages/feedback": {
+        "component": "feedback"
+      },
+      "pages/reset-data": {
+        "component": "reset-data"
+      },
+      "pages/schedule-panel": {
+        "component": "schedule-panel"
+      },
+      "pages/tools": {
+        "component": "tools"
+      },
+      "pages/chinese-input": {
+        "component": "chinese-input"
+      },
+      "pages/welcome": {
+        "component": "welcome"
+      },
+      "pages/settings/phone-remote": {
+        "component": "phone-remote"
+      },
       "pages/watch-face-metal": {
         "component": "watch-face-metal"
       },

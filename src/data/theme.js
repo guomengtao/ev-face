@@ -241,3 +241,17 @@ function getTheme(cb) {
 }
 function themeOf(key) { return THEMES[fallback(key)] }
 module.exports = { THEMES: THEMES, getTheme: getTheme, themeOf: themeOf }
+
+/* ---- 设置页对齐 Ev课程表：补 setTheme（2026-12-30） ---- */
+function setTheme(key, cb) {
+  var k = fallback(key)
+  try {
+    storage.set({
+      key: THEME_KEY,
+      value: k,
+      success: function () { if (typeof cb === "function") cb(THEMES[k], k) },
+      fail: function () { if (typeof cb === "function") cb(THEMES[k], k) }
+    })
+  } catch (e) { if (typeof cb === "function") cb(THEMES[k], k) }
+}
+module.exports.setTheme = setTheme
