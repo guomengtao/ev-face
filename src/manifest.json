@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.evface",
   "name": "Ev表盘",
-  "versionName": "1.0.45",
-  "versionCode": 57,
+  "versionName": "1.0.46",
+  "versionCode": 58,
   "minPlatformVersion": 1000,
   "icon": "/common/logo.png",
   "deviceTypeList": [
@@ -26,6 +26,15 @@
     },
     {
       "name": "system.configuration"
+    },
+    {
+      "name": "system.fetch"
+    },
+    {
+      "name": "system.vibrator"
+    },
+    {
+      "name": "system.prompt"
     }
   ],
   "config": {
@@ -58,6 +67,9 @@
       },
       "pages/donate": {
         "component": "donate"
+      },
+      "pages/activation/redeem": {
+        "component": "redeem"
       },
       "pages/watch-face-metal": {
         "component": "watch-face-metal"

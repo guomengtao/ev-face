@@ -1,8 +1,7 @@
-<!-- Ev表盘 高级版页（2026-12-28 改版：页面结构与视觉骨架对齐 Ev课程表 activation.ux）
-     入口：设置页「高级版」行。
-     布局：.hdr 胶囊页头 → 状态提示 → 路径卡（主推购买）；表盘无本地兑换码/扫码激活通道，
-     路径卡如实只保留「购买兑换码」一条。购买二维码拆到 pages/activation/purchase/purchase.ux。
-     字号只走 ev-six 四档：44 / 30 / 28 / 24；分隔符禁用 · 与 /。 -->
+<!-- Ev表盘 高级版页（2026-12-30：真实兑换码激活 + app-auth 联网状态核验）
+     入口：设置页「高级版」行。显示本机设备后四位、当前状态、联网核验结果；
+     路径：输入兑换码（18 位，离线解密校验后落盘再联网对账）/ 购买兑换码。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
 <template>
   <div class="page {{ pageCls }}">
     <div class="hdr">
@@ -12,7 +11,16 @@
       </div>
     </div>
 
-    <text class="status-hint {{ txtCls }}">{{ t.activation.statusHint }}</text>
+    <text class="status-hint {{ txtCls }}" style="color: {{ statusColor }}">{{ statusText }}</text>
+    <text class="status-hint {{ txtCls }}" style="color: #9a9ab0">{{ t.redeem.idpre }}：{{ deviceLast4 }}</text>
+    <text class="status-hint {{ txtCls }}" style="color: #7a7a90">{{ checkText }}</text>
+
+    <div class="path-card path-card-primary" onclick="openRedeem" style="background-color: #22305a">
+      <div class="path-head">
+        <text class="path-title {{ txtCls }}">{{ t.redeem.title }}</text>
+      </div>
+      <text class="path-sub {{ txtCls }}">18</text>
+    </div>
 
     <div class="path-card path-card-primary" onclick="openPurchase" style="background-color: #22305a">
       <div class="path-head">
@@ -26,12 +34,23 @@
 <script>
 /* 系统模块一律页内 require：本仓实测顶部 import 与 require 并存会让绑定取不到、静默抛错。 */
 const I18N = require("../../common/i18n")
+const auth = require("../../data/auth")
+const activationApi = require("../../data/activation-api")
 
 // 产品ID 04 · Ev表盘 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
 const PURCHASE_URL = "https://ifdian.net/item/05ffa224026b11f2946c52540083324c"
 // app-auth 激活产品 ID（产品 04）与短跳转：发布闸门按此核验激活页归属
 const PRODUCT_ID = "04"
 const ACTIVATION_GO_URL = "https://app-auth.gudq.com/go/ev-face"
+
+function fmtDate(ts) {
+  var d = new Date(Number(ts))
+  var m = String(d.getMonth() + 1)
+  if (m.length < 2) m = "0" + m
+  var day = String(d.getDate())
+  if (day.length < 2) day = "0" + day
+  return d.getFullYear() + "-" + m + "-" + day
+}
 
 export default {
   data: {
@@ -42,16 +61,24 @@ export default {
     titleCls: "",
     txtCls: "",
     t: I18N.getT("zh"),
+    statusText: "",
+    statusColor: "#9a9ab0",
+    deviceLast4: "----",
+    checkText: "",
+    _deviceId: "",
+    _checking: false,
     destroyed: false
   },
 
   onInit() {
-    this.applyLang()
+    this.statusText = I18N.getT("zh").activation.statusHint
     this.fitScreen()
   },
 
   onShow() {
     this.applyLang()
+    this.loadDevice()
+    this.refresh()
   },
 
   onDestroy() {
@@ -90,10 +117,12 @@ export default {
         success: function (v) {
           if (self.destroyed) return
           self.t = I18N.forPref(v || "auto")
+          self.refresh()
         },
         fail: function () {
           if (self.destroyed) return
           self.t = I18N.getT("zh")
+          self.refresh()
         }
       })
     } catch (e) {
@@ -101,8 +130,59 @@ export default {
     }
   },
 
+  loadDevice() {
+    const self = this
+    auth.getDeviceId(function (id) {
+      if (self.destroyed) return
+      self._deviceId = String(id || "")
+      self.deviceLast4 = self._deviceId.slice(-4) || "----"
+    })
+    if (!self.deviceLast4 || self.deviceLast4 === "----") {
+      self.deviceLast4 = "----"
+    }
+  },
+
+  refresh() {
+    const self = this
+    auth.load(function (st) {
+      if (self.destroyed) return
+      self.render(st)
+      if (st.activated && st.code && !self._checking) {
+        self._checking = true
+        activationApi.checkStatus({ code: st.code, deviceId: self._deviceId || st.deviceId, productId: PRODUCT_ID }, function (r) {
+          self._checking = false
+          auth.reconcile(st, r, function (next) {
+            if (!self.destroyed) self.render(next)
+          })
+        })
+      }
+    })
+  },
+
+  render(st) {
+    const t = this.t.redeem || {}
+    if (auth.isValid(st, Date.now())) {
+      this.statusText = st.permanent ? t.perm : t.ok + " " + fmtDate(st.expireAt)
+      this.statusColor = "#ff8fa3"
+    } else {
+      this.statusText = this.t.activation.statusHint
+      this.statusColor = "#9a9ab0"
+    }
+    if (st.activated && st.lastCheckAt) {
+      if (st.lastCheckOk) this.checkText = t.online
+      else if (st.lastCheckReason === "offline" || st.lastCheckReason === "network" || st.lastCheckReason === "timeout" || st.lastCheckReason === "unsupported") this.checkText = t.offline
+      else this.checkText = t.netfail
+    } else {
+      this.checkText = ""
+    }
+  },
+
   back() {
     require("@system.router").back()
+  },
+
+  openRedeem() {
+    require("@system.router").push({ uri: "/pages/activation/redeem" })
   },
 
   openPurchase() {
@@ -135,8 +215,8 @@ export default {
 
 .status-hint {
   font-size: 24px;
-  line-height: 34px;
-  margin-bottom: 10px;
+  line-height: 32px;
+  margin-bottom: 4px;
   color: #9a9ab0;
 }
 

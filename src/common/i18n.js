@@ -112,6 +112,23 @@ const DICT = {
       buyTitle: '购买兑换码',
       buySub: '手机扫码付'
     }
+,
+    redeem: {
+      title: '兑换码',
+      idpre: '本机后四位',
+      need: '需要18位数字',
+      fmt: '兑换码格式无效',
+      prod: '这不是Ev表盘的兑换码',
+      dev: '该码绑定其他设备',
+      used: '该码已在本机用过',
+      save: '保存失败请重试',
+      perm: '永久激活',
+      ok: '激活成功，有效期至',
+      online: '已联网核验',
+      netfail: '联网核验未通过',
+      offline: '未联网核验',
+      toast: '激活成功'
+    }
   },
   en: {
     settings: {
@@ -216,6 +233,23 @@ const DICT = {
       buyTitle: 'Buy Code',
       buySub: 'Scan to pay'
     }
+,
+    redeem: {
+      title: 'Code',
+      idpre: 'ID last4',
+      need: '18 digits required',
+      fmt: 'Invalid code format',
+      prod: 'Wrong app code',
+      dev: 'Code bound to another device',
+      used: 'Code already used here',
+      save: 'Save failed, retry',
+      perm: 'Lifetime',
+      ok: 'Valid until',
+      online: 'Verified online',
+      netfail: 'Online check failed',
+      offline: 'Not verified online',
+      toast: 'Success'
+    }
   },
   ja: {
     settings: {
@@ -319,6 +353,22 @@ const DICT = {
       statusHint: '現在：標準版',
       buyTitle: 'コード購入',
       buySub: 'スマホで支払う'
+    },
+    redeem: {
+      title: 'コード',
+      idpre: '端末下4桁',
+      need: '18桁必要',
+      fmt: 'コード形式が無効',
+      prod: 'EvFaceのコードではありません',
+      dev: '別端末に紐付け済み',
+      used: 'この端末で使用済み',
+      save: '保存失敗、再試行',
+      perm: '永久版',
+      ok: '有効期限',
+      online: 'オンライン確認済み',
+      netfail: 'オンライン確認失敗',
+      offline: 'オフライン確認なし',
+      toast: '有効化成功'
     }
   }
 }
