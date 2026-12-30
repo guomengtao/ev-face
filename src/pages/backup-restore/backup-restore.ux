@@ -34,6 +34,7 @@
 <script>
 /* 系统模块一律页内 require：本仓实测顶部 import 与 require 并存会让绑定取不到、静默抛错。 */
 const I18N = require("../../common/i18n")
+const auth = require("../../data/auth")
 
 /* 备份的数据键：语言偏好 + 主题色；备份列表落 evface_backups（最多 10 份）。 */
 const LIST_KEY = "evface_backups"
@@ -69,14 +70,28 @@ export default {
     t: I18N.getT("zh"),
     list: [],
     msg: "",
-    destroyed: false
+    destroyed: false,
+    _unlocked: false
   },
   onInit() {
-    this.loadLocale()
-    this.fitScreen()
-    this.refresh()
+    this.guardPremium()
+  },
+  /* 高级版门控：备份仅对已激活用户开放（2026-12-30 用户裁定） */
+  guardPremium() {
+    const self = this
+    auth.load(function (st) {
+      if (!auth.isValid(st, Date.now())) {
+        require("@system.router").replace({ uri: "/pages/activation" })
+        return
+      }
+      self._unlocked = true
+      self.loadLocale()
+      self.fitScreen()
+      self.refresh()
+    })
   },
   onShow() {
+    if (!this._unlocked) return
     this.refresh()
   },
   onDestroy() {
@@ -147,6 +162,7 @@ export default {
     })
   },
   doBackup() {
+    if (!this._unlocked) return
     const self = this
     const storage = require("@system.storage")
     const vals = {}
@@ -191,6 +207,7 @@ export default {
     }
   },
   restore(idx) {
+    if (!this._unlocked) return
     const self = this
     const storage = require("@system.storage")
     storage.get({
@@ -221,6 +238,7 @@ export default {
     })
   },
   removeAt(idx) {
+    if (!this._unlocked) return
     const self = this
     const storage = require("@system.storage")
     storage.get({
