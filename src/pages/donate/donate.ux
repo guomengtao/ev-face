@@ -1,241 +1,336 @@
 <template>
-  <div class="page {{ pageCls }}">
-    <div class="head {{ headCls }}">
-      <text class="title {{ titleCls }}">{{ t.donate.title }}</text>
-      <text class="head-back {{ backCls }}" if="{{ showBack }}" onclick="back">{{ t.settings.back }}</text>
+  <div class="page-root" style="background-color: {{ theme.bg }}">
+
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">打赏</text>
+      </div>
     </div>
 
-    <scroll class="body {{ bodyCls }}" scroll-y="true">
-      <div for="{{ platforms }}" class="card">
-        <text class="nm {{ txtCls }}" style="color: {{ $item.color }}">{{ $item.name }}</text>
-        <div class="qr-box">
-          <qrcode class="qr" value="{{ $item.url }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+    <!-- 二维码放大到可用宽度 100% 后，三张卡片总高远超屏幕，需要纵向滚动才能全部看到 -->
+    <scroll class="content-area" scroll-y="true">
+      <div class="qr-card" for="{{ platforms }}" style="background-color: {{ theme.card }}">
+        <text class="platform-name" style="color: {{ $item.color }}">{{ $item.name }}</text>
+        <div class="qr-wrapper">
+          <qrcode value="{{ $item.url }}"
+                  style="width: {{ qrSize }}px; height: {{ qrSize }}px; color: #000000; background-color: #ffffff;"></qrcode>
         </div>
+        <text class="scan-hint" style="color: {{ theme.textSecondary }}">请使用 {{ $item.name }} 扫码</text>
       </div>
-      <text class="tip {{ txtCls }}">{{ t.donate.tip }}</text>
-      <text class="tip {{ txtCls }}">{{ t.donate.thanks }}</text>
     </scroll>
-    <div class="foot" if="{{ showFoot }}" onclick="back">
-      <text class="foot-txt">{{ t.settings.back }}</text>
+
+    <div class="thanks-section">
+      <text class="thanks-icon" style="color: {{ theme.accent }}">♥</text>
+      <text class="thanks-text" style="color: {{ theme.textSecondary }}">感谢您的支持</text>
     </div>
+
   </div>
 </template>
 
 <script>
-/* 系统模块一律页内 require：本仓实测顶部 import 与 require 并存会让绑定取不到、静默抛错。 */
-const I18N = require("../../common/i18n")
+import router from "@system.router"
+import device from "@system.device"
+const store = require("../../data/store.js")
 
-/* 打赏渠道（与 Ev课程表 / Ev工具箱同口径）；alipay / ifdian 为渠道地址，勿改格式。 */
-const WECHAT_URL = "wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEnozT2BURX_JRy"
-const ALIPAY_URL = "https://qr.alipay.com/fkx11582syvbdeymczggr3c"
-const AFDIAN_URL = "https://ifdian.net/a/peipeijin/plan"
+var WECHAT_URL = "wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEnozT2BURX_JRy"
+var ALIPAY_URL = "https://qr.alipay.com/fkx11582syvbdeymczggr3c"
+var AFDIAN_URL = "https://ifdian.net/a/peipeijin/plan"
 
-function build(t) {
-  return [
-    { name: t.donate.wx, color: "#07C160", url: WECHAT_URL },
-    { name: t.donate.ali, color: "#1677FF", url: ALIPAY_URL },
-    { name: t.donate.afd, color: "#FF6B35", url: AFDIAN_URL }
-  ]
+var PLATFORMS = [
+  { name: "微信",   color: "#07C160", url: WECHAT_URL },
+  { name: "支付宝", color: "#1677FF", url: ALIPAY_URL },
+  { name: "爱发电", color: "#FF6B35", url: AFDIAN_URL }
+]
+
+var QR_PADDINGS = {
+  capsule: { sum: 0, max: 200 },
+  rect: { sum: 12 + 16 + 8, max: 280 },
+  circle: { sum: 28 + 10 + 5, max: 280 }
 }
 
 export default {
-  data: {
-    pageCls: "",
-    headCls: "",
-    titleCls: "",
-    backCls: "",
-    txtCls: "",
-    bodyCls: "",
-    showBack: false,
-    showFoot: true,
-    t: I18N.getT("zh"),
-    platforms: build(I18N.getT("zh")),
-    destroyed: false
+  private: {
+    iconTheme: "dark",
+    theme: {
+      bg: "#1a1a2e",
+      card: "#16213e",
+      accent: "#7ec8e3",
+      text: "#ffffff",
+      textSecondary: "#9a9ab0"
+    },
+    platforms: PLATFORMS,
+    qrSize: 120
   },
+
   onInit() {
-    this.loadLocale()
-    this.fitScreen()
+    var self = this
+    store.getTheme(function (t, themeName) {
+      self.theme = t
+      self.updateIconSrc(themeName)
+    })
+    self.calcQrSize()
   },
+
   onShow() {
-    this.loadLocale()
+    var self = this
+    store.getTheme(function (t, themeName) {
+      self.theme = t
+      self.updateIconSrc(themeName)
+    })
+    self.calcQrSize()
   },
-  onDestroy() {
-    this.destroyed = true
+
+  updateIconSrc: function(themeName) {
+    this.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"
   },
-  fitScreen() {
-    const self = this
-    try {
-      const dev = require("@system.device")
-      dev.getInfo({
-        success: function (d) {
-          if (self.destroyed) return
-          const w = d && d.screenWidth ? d.screenWidth : 0
-          if (w >= 400) {
-            self.pageCls = "page-c"
-            self.headCls = "head-c"
-            self.titleCls = "title-c"
-            self.backCls = "back-c"
-            self.txtCls = "txt-c"
-            self.bodyCls = "body-c"
-            self.showBack = true
-            self.showFoot = false
-            return
-          }
-          if (w >= 300) {
-            self.headCls = "head-w"
-            self.bodyCls = "body-w"
-          }
-        },
-        fail: function () {}
-      })
-    } catch (e) {}
-  },
-  loadLocale() {
-    const self = this
-    try {
-      const storage = require("@system.storage")
-      storage.get({
-        key: "evface_locale",
-        success: function (v) {
-          if (self.destroyed) return
-          self.applyPref(v || "auto")
-        },
-        fail: function () {
-          if (self.destroyed) return
-          self.applyPref("auto")
-        }
-      })
-    } catch (e) {
-      this.applyPref("auto")
+
+  computeQrSize(w, shape) {
+    var conf
+    if (shape === "capsule" || shape === "pill-shaped") {
+      conf = QR_PADDINGS.capsule
+    } else if (shape === "rect") {
+      conf = QR_PADDINGS.rect
+    } else if (shape === "circle") {
+      conf = QR_PADDINGS.circle
+    } else {
+      // 未识别屏型：按宽度保守回落，沿用原有分档逻辑
+      if (w > 300) return Math.floor(w - 12 * 2 - 16 * 2 - 8 * 2 - 4)
+      if (w > 200) return Math.floor(w - 10 * 2 - 14 * 2 - 7 * 2 - 4)
+      return Math.floor(w - 8 * 2 - 12 * 2 - 6 * 2 - 4)
     }
+    var size = Math.floor(w - conf.sum * 2)
+    if (size > conf.max) size = conf.max
+    if (size < 80) size = 80
+    return size
   },
-  applyPref(pref) {
-    const clean = pref === "zh-CN" || pref === "en" || pref === "ja-JP" ? pref : "auto"
-    I18N.setPref(clean)
-    this.t = I18N.forPref(clean)
-    this.platforms = build(this.t)
+
+  calcQrSize() {
+    var self = this
+    device.getInfo({
+      success: function (info) {
+        var w = info.screenWidth || 192
+        var shape = info.screenShape || ""
+        var size = self.computeQrSize(w, shape)
+        console.log("[qr] w=" + w + " shape=" + shape + " qrSize=" + size)
+        self.qrSize = size
+      },
+      fail: function () {
+        console.log("[qr] getInfo failed")
+        self.qrSize = 120
+      }
+    })
   },
-  back() {
-    require("@system.router").back()
+
+  goBack() {
+    router.back()
   }
 }
 </script>
-<style>
 
-.page {
+<style>
+@import '../../common/header.css';
+
+
+.page-root {
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: #1a1a2e;
-}
-.head {
-  width: 100%;
-  height: 40px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin: 48px 0 12px 0;
-  flex-shrink: 0;
-}
-.head-w {
-  margin-top: 20px;
-}
-.title {
-  color: #ffffff;
-  font-size: 30px;
-  font-weight: bold;
-  line-height: 40px;
-  margin-left: 16px;
-  flex-shrink: 0;
-}
-.head-back {
-  color: #7f8fa6;
-  font-size: 24px;
-  line-height: 40px;
-  margin-right: 16px;
-  flex-shrink: 0;
-}
-.body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  margin-left: 12px;
-  margin-right: 12px;
-}
-.foot {
-  width: 100%;
-  height: 62px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  background-color: #101010;
-  flex-shrink: 0;
-}
-.foot-txt {
-  color: #d0d0d0;
-  font-size: 24px;
-}
-.page-c {
-  justify-content: flex-start;
-}
-.head-c {
-  flex-direction: row;
-  align-items: flex-start;
-  margin-top: 76px;
-  margin-left: 83px;
-  margin-right: 83px;
-}
-.title-c {
-  font-size: 26px;
-  line-height: 32px;
-}
-.back-c {
-  font-size: 24px;
-  line-height: 32px;
-}
-.body-c {
-  margin-left: 94px;
-  margin-right: 94px;
-}
-.txt-c {
-  text-align: center;
+  padding: 44px 8px 20px 8px;
 }
 
-.card {
-  width: 100%;
-  display: flex;
+.content-area {
+  flex-direction: column;
+  flex: 1;
+  margin-top: 8px;
+}
+
+.qr-card {
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  border-radius: 16px;
+  padding: 14px 12px;
+  margin-bottom: 10px;
 }
-.nm {
-  font-size: 28px;
-  line-height: 32px;
+
+.platform-name {
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 34px;
   lines: 1;
-  margin-bottom: 2px;
+  margin-bottom: 10px;
 }
-.qr-box {
-  width: 104px;
-  height: 104px;
+
+.qr-wrapper {
+  padding: 6px;
   background-color: #ffffff;
-  display: flex;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.scan-hint {
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+  lines: 1;
+}
+
+.thanks-section {
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: 6px;
 }
-.qr {
-  width: 96px;
-  height: 96px;
+
+.thanks-icon {
+  font-size: 20px;
+  line-height: 28px;
+  margin-right: 6px;
 }
-.tip {
-  color: #9a9ab0;
-  font-size: 24px;
+
+.thanks-text {
+  font-size: 20px;
   line-height: 28px;
   lines: 1;
-  margin-bottom: 2px;
+}
+
+@media (shape: pill-shaped) {
+  .header-title {
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 32px;
+    lines: 1;
+    text-overflow: ellipsis;
+  }
+
+  .header {
+    padding: 0 6px;
+    margin-bottom: 8px;
+  }
+  .page-root {
+    padding: 40px 0 16px 0;
+  }
+  .qr-card {
+    width: 100%;
+    padding: 10px 0;
+    border-radius: 0;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .platform-name {
+    font-size: 26px;
+    line-height: 34px;
+  }
+  .qr-wrapper {
+    padding: 0;
+    border-radius: 0;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  .scan-hint {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .thanks-section {
+    height: 28px;
+    margin-top: 6px;
+  }
+  .thanks-icon {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .thanks-text {
+    font-size: 20px;
+    line-height: 28px;
+  }
+}
+
+@media (shape: rect) {
+  .header-title {
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 42px;
+    lines: 1;
+    text-overflow: ellipsis;
+  }
+
+  .page-root {
+    padding: 6px 12px 20px 12px;
+  }
+  .qr-card {
+    padding: 18px 16px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+  }
+  .platform-name {
+    font-size: 28px;
+    line-height: 38px;
+  }
+  .qr-wrapper {
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .scan-hint {
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .thanks-section {
+    height: 32px;
+    margin-top: 8px;
+  }
+  .thanks-icon {
+    font-size: 22px;
+    line-height: 32px;
+  }
+  .thanks-text {
+    font-size: 22px;
+    line-height: 32px;
+  }
+}
+
+@media (shape: circle) {
+  .header-title {
+    font-size: 34px;
+    font-weight: bold;
+    line-height: 44px;
+    lines: 1;
+    text-overflow: ellipsis;
+  }
+
+  .page-root {
+    padding: 50px 28px 36px 28px;
+  }
+  .qr-card {
+    padding: 12px 10px;
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  .platform-name {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .qr-wrapper {
+    padding: 5px;
+    border-radius: 10px;
+  }
+  .scan-hint {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .thanks-section {
+    height: 28px;
+    margin-top: 4px;
+  }
+  .thanks-icon {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .thanks-text {
+    font-size: 20px;
+    line-height: 28px;
+  }
 }
 </style>
